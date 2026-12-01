@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/finance_models.dart';
@@ -69,9 +70,8 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const cardBorderColor = Color(0x1A000000);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
 
     final pools = _summary?.pools ?? const <FinanceSummaryPool>[];
     final totalRatio = pools.fold<num>(0, (sum, p) => sum + p.ratio);
@@ -92,11 +92,14 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 20,
               ),
             ),
           ),
@@ -128,35 +131,38 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: cardBorderColor, width: 1),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x0A000D1A), blurRadius: 6, offset: Offset(0, 2)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // 💡 "몫 배분" → "풀 배분", "나누고" → "나뉘고"로 문구만 레퍼런스에 맞췄어요.
                     const Text(
-                      '몫 배분',
+                      '풀 배분',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: textGrey,
                       ),
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      '들어온 돈은\n이렇게 나누고 있어요',
+                      '들어온 돈은\n이렇게 나뉘고 있어요',
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: textDark,
-                        height: 1.3,
-                        letterSpacing: -0.4,
+                        height: 1.4,
+                        letterSpacing: -0.15,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
 
                     // 도넛 차트
                     if (pools.isEmpty)
@@ -170,18 +176,18 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
                     else ...[
                       Center(
                         child: SizedBox(
-                          width: 175,
-                          height: 175,
+                          width: 160,
+                          height: 160,
                           child: Stack(
                             children: [
                               CustomPaint(
-                                size: const Size(175, 175),
+                                size: const Size(160, 160),
                                 painter: DonutChartPainter(
                                   segments: [
                                     for (final pool in pools)
                                       _Segment(
                                         ratio: totalRatio <= 0 ? 0 : pool.ratio / totalRatio,
-                                        color: _parseHex(pool.colorHex, const Color(0xFF2F80ED)),
+                                        color: _parseHex(pool.colorHex, const Color(0xFF3182F6)),
                                       ),
                                   ],
                                 ),
@@ -193,8 +199,8 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
                                     Text(
                                       '${totalRatio.round()}%',
                                       style: const TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w800,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
                                         color: textDark,
                                         letterSpacing: -0.5,
                                       ),
@@ -203,9 +209,9 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
                                     const Text(
                                       '자동 배분',
                                       style: TextStyle(
-                                        fontSize: 13,
-                                        color: Color(0xFF9CA3AF),
-                                        fontWeight: FontWeight.w500,
+                                        fontSize: 11,
+                                        color: Color(0xFF8B95A1),
+                                        fontWeight: FontWeight.normal,
                                       ),
                                     ),
                                   ],
@@ -215,11 +221,11 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 36),
+                      const SizedBox(height: 16),
                       for (var i = 0; i < pools.length; i++) ...[
-                        if (i > 0) const Divider(height: 28, color: Color(0xFFF3F4F6)),
+                        if (i > 0) const Divider(height: 1, color: Color(0xFFE5E8EB)),
                         _buildLegendRow(
-                          accentColor: _parseHex(pools[i].colorHex, const Color(0xFF2F80ED)),
+                          accentColor: _parseHex(pools[i].colorHex, const Color(0xFF3182F6)),
                           title: pools[i].label,
                           desc: pools[i].note.isNotEmpty ? pools[i].note : _defaultDesc(pools[i].id),
                           percentage: '${pools[i].ratio}%',
@@ -242,59 +248,62 @@ class _FinanceCompositionScreenState extends State<FinanceCompositionScreen> {
     required String desc,
     required String percentage,
   }) {
-    return Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: accentColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Center(
-            child: Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                color: accentColor,
-                borderRadius: BorderRadius.circular(4),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Center(
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: accentColor,
+                  borderRadius: BorderRadius.circular(3),
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF111827),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF191F28),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                desc,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF8E8E93),
+                const SizedBox(height: 2),
+                Text(
+                  desc,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF8B95A1),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Text(
-          percentage,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: accentColor,
+          Text(
+            percentage,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: accentColor,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -309,25 +318,60 @@ class DonutChartPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 14;
     const strokeWidth = 22.0;
-
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.butt;
+    final rect = Rect.fromCircle(center: center, radius: radius);
 
     const gap = 0.06;
 
     double currentAngle = -pi / 2;
 
+    // 💡 단색 호 + 평평한 끝 → 풀 색에서 옅은 색으로 번지는 그라데이션 호로 바꿨어요.
+    // (각도·비율 계산 로직은 그대로)
+    //
+    // ⚠️ 수정 1: 처음엔 SweepGradient + 캔버스 회전으로 구현했는데, 그 방식이 각도
+    // 계산을 꼬아서 운영풀(파랑)이 실제 비율보다 훨씬 크게, 배당풀(주황)은 훨씬
+    // 작게 그려지는 버그가 있었어요. 그래서 각도 계산 없이, 각 구간의 시작점·끝점
+    // 좌표를 직접 구해서 그 두 점을 잇는 직선 그라데이션(ui.Gradient.linear)을
+    // 쓰는 방식으로 바꿨어요. 호를 그리는 각도(startAngle·sweep) 자체는 그대로라
+    // 비율은 항상 정확해요.
+    //
+    // ⚠️ 수정 2: 끝을 StrokeCap.round(둥근 끝)로 했더니, 이 반지름(약 70px)·선
+    // 굵기(22px) 기준으로 둥근 캡이 튀어나오는 각도(약 9도)가 구간 사이 간격(gap,
+    // 약 3.4도)보다 훨씬 커서, 옆 구간의 둥근 끝이 간격을 덮어버려 흰 틈이 안 보이고
+    // 색도 섞여 보였어요. 그래서 StrokeCap.butt(각진 끝)로 바꿔서, 레퍼런스처럼
+    // 구간 사이에 얇고 또렷한 흰 간격이 보이게 했어요.
     for (final segment in segments) {
       if (segment.ratio <= 0) continue;
       final sweep = (2 * pi * segment.ratio) - gap;
-      paint.color = segment.color;
+      final clampedSweep = sweep < 0 ? 0.0 : sweep;
+      final startAngle = currentAngle + (gap / 2);
+      final endAngle = startAngle + clampedSweep;
+
+      final startPoint = Offset(
+        center.dx + radius * cos(startAngle),
+        center.dy + radius * sin(startAngle),
+      );
+      final endPoint = Offset(
+        center.dx + radius * cos(endAngle),
+        center.dy + radius * sin(endAngle),
+      );
+
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.butt
+        ..shader = ui.Gradient.linear(
+          startPoint,
+          endPoint,
+          [
+            segment.color,
+            Color.lerp(segment.color, Colors.white, 0.45)!,
+          ],
+        );
 
       canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        currentAngle + (gap / 2),
-        sweep < 0 ? 0 : sweep,
+        rect,
+        startAngle,
+        clampedSweep,
         false,
         paint,
       );

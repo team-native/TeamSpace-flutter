@@ -6,6 +6,7 @@ import 'package:teamspace/data/models/people_models.dart';
 import 'package:teamspace/data/repositories/people_repository.dart';
 import 'package:teamspace/shared/widgets/default_profile_avatar.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 상단 필터 칩.
 /// 서버 GET /people의 dept 필터는 NativeLab · NativeOps · FA · IT 4개뿐이라서
@@ -27,12 +28,12 @@ class TeamMemberListScreen extends StatefulWidget {
 }
 
 class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
-  static const Color _bgColor = Color(0xFFF8FAFC);
+  static const Color _bgColor = Color(0xFFF6F7F9);
   static const Color _primaryBlue = Color(0xFF3182F6);
-  static const Color _textDark = Color(0xFF111827);
-  static const Color _textSub = Color(0xFF64748B);
-  static const Color _textLightGrey = Color(0xFF94A3B8);
-  static const Color _line = Color(0xFFE2E8F0);
+  static const Color _textDark = Color(0xFF191F28);
+  static const Color _textSub = Color(0xFF8B95A1);
+  static const Color _textLightGrey = Color(0xFF8B95A1);
+  static const Color _line = Color(0xFFE5E8EB);
 
   static const int _pageSize = 20;
 
@@ -192,14 +193,15 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
   (Color, Color) _roleColors(String role) {
     switch (role) {
       case 'Leader':
+        return (const Color(0xFFFFF4E0), const Color(0xFFE88C00));
       case 'FA':
-        return (const Color(0xFFFFF7ED), const Color(0xFFF97316));
+        return (const Color(0xFFFDF5F0), const Color(0xFFE9A07A));
       case 'StudyLeader':
-        return (const Color(0xFFECFDF5), const Color(0xFF10B981));
+        return (const Color(0xFFF2F2F1), const Color(0xFF2E9A69));
       case 'Design':
-        return (const Color(0xFFF3E8FF), const Color(0xFFA855F7));
+        return (const Color(0xFFF5F3FD), const Color(0xFF8B80E9));
       default:
-        return (const Color(0xFFEFF6FF), const Color(0xFF3182F6));
+        return (const Color(0xFFF1F6FE), const Color(0xFF3182F6));
     }
   }
 
@@ -224,17 +226,11 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
     );
   }
 
-  BoxDecoration _cardDecoration({double radius = 24}) {
+  BoxDecoration _cardDecoration({double radius = 22}) {
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(radius),
-      boxShadow: const [
-        BoxShadow(
-          color: Color.fromRGBO(0, 0, 0, 0.02),
-          blurRadius: 8,
-          offset: Offset(0, 2),
-        ),
-      ],
+      boxShadow: AppShadows.card,
     );
   }
 
@@ -282,9 +278,9 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
                       _selectedTab == 0 ? '함께하는 사람들' : 'Native 조직도',
                       style: const TextStyle(
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.bold,
                         color: _textDark,
-                        letterSpacing: -0.5,
+                        letterSpacing: -0.55,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -321,25 +317,14 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
         children: [
           InkWell(
             onTap: () => context.pop(),
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.04),
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: const Icon(
+            borderRadius: BorderRadius.circular(16),
+            child: const SizedBox(
+              width: 32,
+              height: 32,
+              child: Icon(
                 Icons.chevron_left_rounded,
                 color: _textDark,
-                size: 24,
+                size: 20,
               ),
             ),
           ),
@@ -348,14 +333,15 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
               child: Text(
                 '팀원 소개',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: _textDark,
+                  letterSpacing: -0.16,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 36),
+          const SizedBox(width: 32),
         ],
       ),
     );
@@ -367,8 +353,8 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
       height: 44,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFFF2F4F6),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -388,7 +374,7 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
         child: Container(
           decoration: BoxDecoration(
             color: isSelected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             boxShadow: isSelected
                 ? const [
               BoxShadow(
@@ -402,8 +388,8 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected ? _textDark : _textSub,
               ),
             ),
@@ -462,8 +448,9 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _line),
+        boxShadow: AppShadows.card,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       child: TextField(
@@ -552,7 +539,7 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
                   role: member.role,
                   department: member.department,
                 ),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(22),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -606,7 +593,7 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
               if (!isLast)
                 const Divider(
                   height: 1,
-                  color: Color(0xFFF1F5F9),
+                  color: Color(0xFFE5E8EB),
                   indent: 64,
                 ),
             ],
@@ -619,9 +606,13 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
   Widget _buildLoadMoreButton() {
     final remaining = _filteredMembers.length - _displayCount;
 
-    return SizedBox(
+    return Container(
       width: double.infinity,
       height: 48,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
+      ),
       child: ElevatedButton(
         onPressed: () => setState(() => _displayCount += _pageSize),
         style: ElevatedButton.styleFrom(
@@ -831,7 +822,7 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
               ],
               if (isExpanded) ...[
                 const SizedBox(height: 8),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, color: Color(0xFFE5E8EB)),
                 ...dept.members.map((member) {
                   return InkWell(
                     onTap: () => _openProfile(
@@ -878,6 +869,7 @@ class _TeamMemberListScreenState extends State<TeamMemberListScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _line),
+        boxShadow: AppShadows.card,
       ),
       child: const Row(
         children: [

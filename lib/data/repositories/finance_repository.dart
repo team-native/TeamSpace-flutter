@@ -78,6 +78,57 @@ class FinanceRepository {
     return FinanceContract.fromJson(_asMap(data));
   }
 
+  /// POST /admin/finance/receipts — 수금 등록 (Admin · FA만 가능)
+  Future<FinanceReceipt> createReceipt({
+    required String client,
+    required String project,
+    required int amount,
+    required String status,
+    required String date,
+  }) async {
+    final data = await ApiClient.instance.post(
+      '/admin/finance/receipts',
+      body: {
+        'client': client,
+        'project': project,
+        'amount': amount,
+        'status': status,
+        'date': date,
+      },
+    );
+    return FinanceReceipt.fromJson(_asMap(data));
+  }
+
+  /// PATCH /admin/finance/receipts/{id} — 수금 내역 수정 (Admin · FA만 가능)
+  Future<FinanceReceipt> patchReceipt(String id, Map<String, dynamic> changes) async {
+    final data = await ApiClient.instance.patch('/admin/finance/receipts/$id', body: changes);
+    return FinanceReceipt.fromJson(_asMap(data));
+  }
+
+  /// POST /admin/finance/contracts — 계약 정보 등록 (Admin · FA만 가능, 프로젝트당 1건)
+  Future<FinanceContract> createContract(Map<String, dynamic> payload) async {
+    final data = await ApiClient.instance.post('/admin/finance/contracts', body: payload);
+    return FinanceContract.fromJson(_asMap(data));
+  }
+
+  /// PATCH /admin/finance/contracts/{project} — 계약 정보 수정 (Admin · FA만 가능)
+  Future<FinanceContract> patchContract(String project, Map<String, dynamic> changes) async {
+    final data = await ApiClient.instance.patch('/admin/finance/contracts/$project', body: changes);
+    return FinanceContract.fromJson(_asMap(data));
+  }
+
+  /// GET /admin/finance/settings — 재무 요약 설정(풀 배분 비율 · 공지) 조회 (Admin · FA만 가능)
+  Future<Map<String, dynamic>> getFinanceSettings() async {
+    final data = await ApiClient.instance.get('/admin/finance/settings');
+    return _asMap(data);
+  }
+
+  /// PATCH /admin/finance/settings — 재무 요약 설정 수정 (Admin · FA만 가능)
+  Future<Map<String, dynamic>> patchFinanceSettings(Map<String, dynamic> changes) async {
+    final data = await ApiClient.instance.patch('/admin/finance/settings', body: changes);
+    return _asMap(data);
+  }
+
   Map<String, dynamic> _asMap(dynamic data) {
     if (data is Map) return Map<String, dynamic>.from(data);
     throw const ApiException('서버 응답 형식이 올바르지 않아요.');

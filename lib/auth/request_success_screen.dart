@@ -18,10 +18,12 @@ class RequestSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const cardBgColor = Color(0xFFF8F9FA);
-    const textGreyColor = Color(0xFF8E8E93);
-    const badgeBgColor = Color(0xFFEBF3FF);
+    const primaryBlue = Color(0xFF3182F6);
+    const inkColor = Color(0xFF191F28);
+    const ink2Color = Color(0xFF4E5968);
+    const cardBgColor = Color(0xFFF6F7F9);
+    const textGreyColor = Color(0xFF8B95A1);
+    const badgeBgColor = Color(0xFFEBF3FE);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -34,16 +36,16 @@ class RequestSuccessScreen extends StatelessWidget {
 
               // 1. 체크 그래픽 로고
               Container(
-                width: 84,
-                height: 84,
+                width: 100,
+                height: 100,
                 decoration: const BoxDecoration(
                   color: badgeBgColor,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Container(
-                    width: 52,
-                    height: 52,
+                    width: 60,
+                    height: 60,
                     decoration: const BoxDecoration(
                       color: primaryBlue,
                       shape: BoxShape.circle,
@@ -51,7 +53,7 @@ class RequestSuccessScreen extends StatelessWidget {
                     child: const Icon(
                       Icons.check_rounded,
                       color: Colors.white,
-                      size: 30,
+                      size: 32,
                     ),
                   ),
                 ),
@@ -65,18 +67,18 @@ class RequestSuccessScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                  letterSpacing: -0.5,
+                  color: inkColor,
+                  letterSpacing: -0.44,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               const Text(
                 '운영진이 확인하면 메일과 알림으로 알려드려요.\n보통 1영업일 안에 처리돼요.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: textGreyColor,
-                  height: 1.45,
+                  color: ink2Color,
+                  height: 1.5714,
                 ),
               ),
 
@@ -86,7 +88,7 @@ class RequestSuccessScreen extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   color: cardBgColor,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -94,17 +96,17 @@ class RequestSuccessScreen extends StatelessWidget {
                     _buildDetailRow('이름', name),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(height: 1, thickness: 1, color: Color(0xFFEAECEF)),
+                      child: Divider(height: 1, thickness: 1, color: Color(0xFFE5E8EB)),
                     ),
                     _buildDetailRow('이메일', email),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(height: 1, thickness: 1, color: Color(0xFFEAECEF)),
+                      child: Divider(height: 1, thickness: 1, color: Color(0xFFE5E8EB)),
                     ),
                     _buildDetailRow('소속', department),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(height: 1, thickness: 1, color: Color(0xFFEAECEF)),
+                      child: Divider(height: 1, thickness: 1, color: Color(0xFFE5E8EB)),
                     ),
                     _buildStatusRow('요청 상태', '검토 중'),
                   ],
@@ -123,11 +125,11 @@ class RequestSuccessScreen extends StatelessWidget {
                       size: 14,
                       color: textGreyColor,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 5),
                     Text(
                       '$requestedAt 요청',
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: textGreyColor,
                       ),
                     ),
@@ -137,9 +139,12 @@ class RequestSuccessScreen extends StatelessWidget {
               const Spacer(),
 
               // 5. 로그인으로 돌아가기 버튼
-              SizedBox(
+              Container(
                 width: double.infinity,
-                height: 52,
+                height: 56,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 child: ElevatedButton(
                   onPressed: () {
                     context.go(AppRoutes.login);
@@ -148,7 +153,7 @@ class RequestSuccessScreen extends StatelessWidget {
                     backgroundColor: primaryBlue,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: const Text(
@@ -178,7 +183,7 @@ class RequestSuccessScreen extends StatelessWidget {
           label,
           style: const TextStyle(
             fontSize: 14,
-            color: Color(0xFF8E8E93),
+            color: Color(0xFF8B95A1),
           ),
         ),
         Text(
@@ -186,7 +191,7 @@ class RequestSuccessScreen extends StatelessWidget {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: Color(0xFF191F28),
           ),
         ),
       ],
@@ -201,21 +206,21 @@ class RequestSuccessScreen extends StatelessWidget {
           label,
           style: const TextStyle(
             fontSize: 14,
-            color: Color(0xFF8E8E93),
+            color: Color(0xFF8B95A1),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFFEBF3FF),
-            borderRadius: BorderRadius.circular(8),
+            color: const Color(0xFFEBF3FE),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             status,
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2F80ED),
+              color: Color(0xFF3182F6),
             ),
           ),
         ),

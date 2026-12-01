@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../app/router.dart';
-import '../shared/widgets/custom_bottom_nav_bar.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/finance_models.dart';
 import 'package:teamspace/data/repositories/finance_repository.dart';
+import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 
 Color _parseHex(String hex, Color fallback) {
@@ -31,11 +31,13 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
   FinanceSummary? _summary;
   bool _isLoading = true;
   String? _errorMessage;
+  bool _canManage = false; // Admin · FA만 재무 설정 수정 가능
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadPermission();
   }
 
   Future<void> _load() async {
@@ -60,21 +62,28 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
     }
   }
 
-  void _toast(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-      );
+  Future<void> _loadPermission() async {
+    try {
+      final me = await HomeRepository.instance.getMe();
+      if (!mounted) return;
+      setState(() => _canManage = me.hasRole('admin') || me.hasRole('fa'));
+    } on ApiException {
+      // 권한 조회에 실패해도 대시보드는 그대로 보여주고, 설정 아이콘만 숨겨요.
+    }
+  }
+
+  Future<void> _openSettingsForm() async {
+    final changed = await context.push<bool>(AppRoutes.financeSettingsForm);
+    if (changed == true) _load();
   }
 
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF6B7280);
-    const cardBorderColor = Color(0x1A000000);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF868991);
+    const textGrey2 = Color(0xFF4E5968);
 
     final summary = _summary;
 
@@ -97,13 +106,17 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
           ),
         ),
         actions: [
+          if (_canManage)
+            IconButton(
+              icon: const Icon(Icons.settings_outlined, color: textDark, size: 22),
+              onPressed: _openSettingsForm,
+            ),
           Container(
             margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: const Color(0xFFF3F3F3),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
             ),
             child: Row(
               children: [
@@ -111,15 +124,15 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                   summary?.period ?? '이번 달',
                   style: const TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: textDark,
+                    fontWeight: FontWeight.bold,
+                    color: textGrey2,
                   ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: textGrey,
-                  size: 18,
+                  color: textGrey2,
+                  size: 16,
                 ),
               ],
             ),
@@ -147,11 +160,17 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
               // 1. 이번 달 외주 수금액 풀 배분 카드
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: cardBorderColor, width: 1),
+                  borderRadius: BorderRadius.all(Radius.circular(24)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1E000D1A),
+                      blurRadius: 14,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,16 +181,16 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                         Row(
                           children: const [
                             CircleAvatar(
-                              radius: 4,
+                              radius: 3,
                               backgroundColor: primaryBlue,
                             ),
                             SizedBox(width: 6),
                             Text(
                               '이번 달 외주 수금액',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: textDark,
+                                color: textGrey2,
                               ),
                             ),
                           ],
@@ -180,13 +199,13 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
-                            borderRadius: BorderRadius.circular(6),
+                            color: const Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Text(
                             '은행 연동',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 10,
                               color: textGrey,
                             ),
                           ),
@@ -201,10 +220,10 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                         Text(
                           _money.format(summary?.figures.externalReceipts ?? 0),
                           style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 34,
+                            fontWeight: FontWeight.bold,
                             color: textDark,
-                            letterSpacing: -0.5,
+                            letterSpacing: -1.02,
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -230,28 +249,42 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
 
                     if (summary != null && summary.pools.isNotEmpty) ...[
                       // 분할 프로그레스 바
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: SizedBox(
-                          height: 8,
-                          child: Row(
-                            children: [
-                              for (var i = 0; i < summary.pools.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 2),
-                                Expanded(
-                                  flex: (summary.pools[i].ratio * 10).round().clamp(1, 1000),
-                                  child: ColoredBox(
-                                    color: _parseHex(summary.pools[i].colorHex, primaryBlue),
+                      // 💡 세 구간을 하나로 붙어 보이는 막대가 아니라, 각 풀마다
+                      // 알약 모양으로 떨어뜨리고 안쪽은 풀 색 → 옅은 색 그라데이션으로
+                      // 바꿨어요. 배분 비율 계산(flex)은 그대로예요.
+                      SizedBox(
+                        height: 7,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < summary.pools.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 2),
+                              Expanded(
+                                flex: (summary.pools[i].ratio * 10).round().clamp(1, 1000),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(4),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                      colors: [
+                                        _parseHex(summary.pools[i].colorHex, primaryBlue),
+                                        Color.lerp(
+                                          _parseHex(summary.pools[i].colorHex, primaryBlue),
+                                          Colors.white,
+                                          0.5,
+                                        )!,
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ],
+                              ),
                             ],
-                          ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
                       for (var i = 0; i < summary.pools.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 10),
+                        if (i > 0) const SizedBox(height: 14),
                         _buildPoolRow(
                           dotColor: _parseHex(summary.pools[i].colorHex, primaryBlue),
                           label: summary.pools[i].label,
@@ -273,12 +306,13 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
               const Text(
                 '돈의 흐름을 요약했어요',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: textDark,
+                  letterSpacing: -0.15,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 summary?.lastSyncedAt != null
                     ? '은행 입금 반영 · ${_timeFmt.format(summary!.lastSyncedAt!.toLocal())}'
@@ -288,15 +322,26 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                   color: textGrey,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
 
-              // 지금 사용할 수 있는 금액 카드 (파란색)
+              // 지금 사용할 수 있는 금액 카드
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: primaryBlue,
-                  borderRadius: BorderRadius.circular(20),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Color(0xFF1A6FE8), Color(0xFF56A1FF)],
+                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(22)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x333182F6),
+                      blurRadius: 12,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,7 +373,7 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                         Text(
                           _money.format(summary?.figures.available ?? 0),
                           style: const TextStyle(
-                            fontSize: 26,
+                            fontSize: 30,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
                             letterSpacing: -0.5,
@@ -338,13 +383,16 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                         const Text(
                           '원',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
                       ],
                     ),
+                    // ⚠️ 레퍼런스에 있는 "지난달보다 12.8% 늘었어요" 문구는 넣지 않았어요.
+                    // FinanceSummaryFigures에 전월 대비 변동률 데이터가 없어서, 숫자를
+                    // 지어내지 않으려고 뺐어요. 서버에서 해당 수치를 내려주면 추가할게요.
                   ],
                 ),
               ),
@@ -365,10 +413,16 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                       },
                       child: Container(
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: cardBorderColor, width: 1),
+                          borderRadius: BorderRadius.all(Radius.circular(18)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x12000D1A),
+                              blurRadius: 7,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,13 +434,13 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                                 color: textGrey,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 5),
                             Text(
                               '+${_money.format(summary?.figures.monthlyRevenue ?? 0)}원',
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF16A34A),
+                                color: Color(0xFF4CC38A),
                               ),
                             ),
                           ],
@@ -402,10 +456,16 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                       onTap: () => context.push(AppRoutes.collectionHistory),
                       child: Container(
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: cardBorderColor, width: 1),
+                          borderRadius: BorderRadius.all(Radius.circular(18)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x12000D1A),
+                              blurRadius: 7,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,13 +477,13 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                                 color: textGrey,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 5),
                             Text(
                               '-${_money.format(summary?.figures.monthlyExpense ?? 0)}원',
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFFEB5757),
+                                color: Color(0xFFFF6B6B),
                               ),
                             ),
                           ],
@@ -437,10 +497,16 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
 
               // 3. 서브 메뉴 리스트 카드 (월별 흐름 / 돈의 구성 / 이번 달 수금 현황)
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cardBorderColor, width: 1),
+                  borderRadius: BorderRadius.all(Radius.circular(22)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x12000D1A),
+                      blurRadius: 7,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: Column(
                   children: [
@@ -448,12 +514,12 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                       title: '월별 흐름',
                       onTap: () => context.push(AppRoutes.monthlyTrend),
                     ),
-                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    const Divider(height: 1, color: Color(0xFFE5E8EB)),
                     _buildMenuItem(
                       title: '돈의 구성',
                       onTap: () => context.push(AppRoutes.composition),
                     ),
-                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    const Divider(height: 1, color: Color(0xFFE5E8EB)),
                     _buildMenuItem(
                       title: '이번 달 수금 현황',
                       onTap: () {
@@ -470,42 +536,62 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
               const SizedBox(height: 16),
 
               // 4. 권한 안내 배너
+              // 💡 밋밋한 텍스트 한 줄이었는데, 옅은 하늘색 알약 배경을 넣어
+              // 카드처럼 보이게 바꿨어요. (문구·동작은 그대로)
               GestureDetector(
                 onTap: () => context.push(AppRoutes.permissionInfo),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.lock_outline_rounded,
-                      size: 14,
-                      color: textGrey,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      hasFinancePermission
-                          ? '재정 정보는 권한별로 공개 범위가 달라요 · 내 권한: 재정 열람'
-                          : '재정 정보는 권한별로 공개 범위가 달라요 · 내 권한: 구성원',
-                      style: const TextStyle(
-                        fontSize: 11,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F6FE),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        size: 14,
                         color: textGrey,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        hasFinancePermission
+                            ? '재정 정보는 권한별로 공개 범위가 달라요 · 내 권한: 재정 열람'
+                            : '재정 정보는 권한별로 공개 범위가 달라요 · 내 권한: 구성원',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: textGrey,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
 
               // 5. 결재 안건 올리기 버튼
-              SizedBox(
+              Container(
                 width: double.infinity,
-                height: 52,
+                height: 54,
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(18)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x334C94FF),
+                      blurRadius: 10,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+                ),
                 child: ElevatedButton(
-                  onPressed: () => _toast('준비 중이에요.'),
+                  onPressed: () => context.push(AppRoutes.approvalTypeSelect),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryBlue,
+                    backgroundColor: const Color(0xFF4C94FF),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(18),
                     ),
                   ),
                   child: Row(
@@ -514,7 +600,7 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
                       Text(
                         '결재 안건 올리기',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
@@ -534,7 +620,6 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 1),
     );
   }
 
@@ -554,8 +639,9 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
             Text(
               label,
               style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF6B7280),
+                fontSize: 12,
+                fontWeight: FontWeight.normal,
+                color: Color(0xFF4E5968),
               ),
             ),
           ],
@@ -567,15 +653,15 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF111827),
+                color: Color(0xFF4E5968),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Text(
               percent,
               style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFF9CA3AF),
+                fontSize: 11,
+                color: Color(0xFF868991),
               ),
             ),
           ],
@@ -590,19 +676,19 @@ class _FinanceDashboardScreenState extends State<FinanceDashboardScreen> {
   }) {
     return ListTile(
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       title: Text(
         title,
         style: const TextStyle(
-          fontSize: 14,
+          fontSize: 15,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF111827),
+          color: Color(0xFF191F28),
         ),
       ),
       trailing: const Icon(
         Icons.chevron_right_rounded,
-        color: Color(0xFF9CA3AF),
-        size: 20,
+        color: Color(0xFF868991),
+        size: 22,
       ),
     );
   }

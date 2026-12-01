@@ -6,6 +6,7 @@ import 'package:teamspace/data/models/my_space_models.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/my_space_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import '../app/router.dart';
 
 class MyTodoScreen extends StatefulWidget {
@@ -543,9 +544,13 @@ class _MyTodoScreenState extends State<MyTodoScreen> {
                 const SizedBox(height: 16),
 
                 // 4. + 할 일 추가 버튼 (빠르게 추가 칸으로 이동)
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 48,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton.icon(
                     onPressed: _focusQuickAdd,
                     icon: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
@@ -652,6 +657,7 @@ class _MyTodoScreenState extends State<MyTodoScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
+                    boxShadow: AppShadows.card,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -710,9 +716,13 @@ class _MyTodoScreenState extends State<MyTodoScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      SizedBox(
+                      Container(
                         width: double.infinity,
                         height: 44,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: AppShadows.card,
+                        ),
                         child: ElevatedButton(
                           onPressed: _quickAddController.text.trim().isEmpty || _isAdding
                               ? null
@@ -790,6 +800,7 @@ class _MyTodoScreenState extends State<MyTodoScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
+            boxShadow: AppShadows.card,
           ),
           child: Text(
             emptyText,
@@ -880,6 +891,7 @@ class _MyTodoScreenState extends State<MyTodoScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

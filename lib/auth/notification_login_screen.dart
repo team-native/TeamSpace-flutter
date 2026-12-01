@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../app/router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/auth_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class NotificationLoginScreen extends StatefulWidget {
   const NotificationLoginScreen({super.key});
@@ -99,9 +100,9 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF6B7280);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF4E5968);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -182,7 +183,7 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: const Color(0xFFF1F6FE),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
@@ -238,8 +239,9 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: const Color(0xFFF1F6FE),
                 borderRadius: BorderRadius.circular(20),
+                boxShadow: AppShadows.card,
               ),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +267,7 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
                     '인증 전에는 문서 제목·요청자·금액을 표시하지 않아요.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF9CA3AF),
+                      color: Color(0xFF8B95A1),
                     ),
                   ),
                 ],
@@ -287,6 +289,7 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
+                boxShadow: AppShadows.card,
               ),
               child: TextField(
                 controller: _emailController,
@@ -295,7 +298,7 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
                   hintText: '이메일',
                   hintStyle: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF9CA3AF),
+                    color: Color(0xFF8B95A1),
                   ),
                   contentPadding:
                   EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -319,6 +322,7 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
+                boxShadow: AppShadows.card,
               ),
               child: TextField(
                 controller: _passwordController,
@@ -328,7 +332,7 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
                   hintText: '비밀번호',
                   hintStyle: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF9CA3AF),
+                    color: Color(0xFF8B95A1),
                   ),
                   contentPadding:
                   EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -339,9 +343,13 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
             const SizedBox(height: 24),
 
             // 💡 8. 로그인하고 요청 확인 버튼 (로그인 성공 시 05-4 받은 결재 상세로 이동)
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 52,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: AppShadows.card,
+              ),
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _handleLogin,
                 style: ElevatedButton.styleFrom(
@@ -374,9 +382,13 @@ class _NotificationLoginScreenState extends State<NotificationLoginScreen> {
             const SizedBox(height: 12),
 
             // 9. 비밀번호 찾기 버튼
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 52,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: AppShadows.card,
+              ),
               child: ElevatedButton(
                 onPressed: _isSendingReset ? null : _handleFindPassword,
                 style: ElevatedButton.styleFrom(

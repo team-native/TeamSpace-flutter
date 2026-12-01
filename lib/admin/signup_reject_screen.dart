@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 가입 요청 반려 (별도 화면)
 /// - POST /admin/signup-requests/{id}/reject {reason}  사유 필수 · 최대 2,000자
@@ -114,7 +115,7 @@ class _SignupRejectScreenState extends State<SignupRejectScreen> {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: AppShadows.card),
                   child: TextField(
                     controller: _reasonController,
                     maxLength: 2000,
@@ -132,9 +133,13 @@ class _SignupRejectScreenState extends State<SignupRejectScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              SizedBox(
+              Container(
                 width: double.infinity,
                 height: 52,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: AppShadows.card,
+                ),
                 child: ElevatedButton(
                   onPressed: _isWorking ? null : _reject,
                   style: ElevatedButton.styleFrom(

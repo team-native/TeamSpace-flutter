@@ -52,6 +52,21 @@ class PeopleRepository {
     return PersonSummary.fromJson(_asMap(data));
   }
 
+  /// GET /departments
+  /// 계정에 지정할 수 있는 공식 부서 목록. app/departments.dart의 Departments.official과
+  /// 같은 값을 서버 기준으로 내려줘요 (이 목록에 없는 dept는 서버가 422로 거절해요).
+  Future<List<String>> getDepartments() async {
+    final data = await ApiClient.instance.get('/departments');
+    final map = _asMap(data);
+    final list = map['items'];
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((e) => e['name']?.toString() ?? '')
+        .where((name) => name.isNotEmpty)
+        .toList();
+  }
+
   /// GET /organization/tree
   Future<List<OrgDepartment>> getOrgTree() async {
     final data = await ApiClient.instance.get('/organization/tree');

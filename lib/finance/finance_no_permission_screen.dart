@@ -17,10 +17,9 @@ class FinanceNoPermissionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF6B7280);
-    const cardBorderColor = Color(0x1A000000);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF4E5968);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -40,16 +39,19 @@ class FinanceNoPermissionScreen extends StatelessWidget {
               }
             },
             child: Container(
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 18,
               ),
             ),
           ),
@@ -70,11 +72,13 @@ class FinanceNoPermissionScreen extends StatelessWidget {
             // 1. 재정 권한 안내 상단 대표 카드
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: cardBorderColor, width: 1),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+                ],
               ),
               child: Column(
                 children: [
@@ -82,35 +86,34 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                     width: 56,
                     height: 56,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF1F5F9),
+                      color: Color(0xFFEEF1F6),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.lock_outline_rounded,
-                      color: Color(0xFF334155),
+                      color: Color(0xFF4E5968),
                       size: 24,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   const Text(
                     '금액은 재정 권한이 있는\n팀원에게만 보여요',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
                       color: textDark,
                       height: 1.3,
-                      letterSpacing: -0.4,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   const Text(
                     '프로젝트 진행 현황과 건수는\n권한 없이도 확인할 수 있어요.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
                       color: textGrey,
-                      height: 1.4,
+                      height: 1.5,
                     ),
                   ),
                 ],
@@ -148,11 +151,13 @@ class FinanceNoPermissionScreen extends StatelessWidget {
             // 3. 프로젝트별 금액 (마스킹 금액) 카드
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(18),
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: cardBorderColor, width: 1),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,14 +177,14 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                     isCompleted: false,
                     maskedAmount: '***,***원',
                   ),
-                  const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                  const Divider(height: 24, color: Color(0xFFE5E8EB)),
                   _buildProjectRow(
                     title: '학과 행사 웹페이지',
                     badgeText: '진행 중',
                     isCompleted: false,
                     maskedAmount: '***,***원',
                   ),
-                  const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                  const Divider(height: 24, color: Color(0xFFE5E8EB)),
                   _buildProjectRow(
                     title: '브랜드 소개 랜딩페이지',
                     badgeText: '완료',
@@ -194,14 +199,14 @@ class FinanceNoPermissionScreen extends StatelessWidget {
             // 4. 재무 열람 권한 문의하기 외곽선 버튼
             SizedBox(
               width: double.infinity,
-              height: 52,
+              height: 48,
               child: OutlinedButton(
                 onPressed: () => context.push(AppRoutes.permissionInfo),
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFD1E5FF), width: 1),
+                  side: const BorderSide(color: Color(0xFFC9D6F5), width: 1),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: const Text(
@@ -229,11 +234,13 @@ class FinanceNoPermissionScreen extends StatelessWidget {
     required String value,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(14),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x1A000000), width: 1),
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+        boxShadow: [
+          BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,8 +248,8 @@ class FinanceNoPermissionScreen extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFF8E8E93),
+              fontSize: 12,
+              color: Color(0xFF4E5968),
               height: 1.3,
             ),
           ),
@@ -252,7 +259,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF111827),
+              color: Color(0xFF191F28),
             ),
           ),
         ],
@@ -278,7 +285,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF111827),
+                  color: Color(0xFF191F28),
                 ),
               ),
               const SizedBox(height: 6),
@@ -286,8 +293,8 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: isCompleted
-                      ? const Color(0xFFE6F4EA)
-                      : const Color(0xFFEFF6FF),
+                      ? const Color(0xFFF2F2F1)
+                      : const Color(0xFFF1F6FE),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -296,8 +303,8 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: isCompleted
-                        ? const Color(0xFF16A34A)
-                        : const Color(0xFF2F80ED),
+                        ? const Color(0xFF2E9A69)
+                        : const Color(0xFF3182F6),
                   ),
                 ),
               ),
@@ -309,7 +316,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF6B7280),
+            color: Color(0xFF4E5968),
             letterSpacing: 0.5,
           ),
         ),

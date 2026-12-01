@@ -4,6 +4,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 재정 권한 (Admin)
 /// - GET /admin/finance/permissions
@@ -155,7 +156,7 @@ class _FinancePermissionsScreenState extends State<FinancePermissionsScreen> {
           Container(
             height: 46,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), boxShadow: AppShadows.card),
             child: Row(
               children: [
                 const Icon(Icons.search_rounded, color: Color(0xFF9CA3AF), size: 20),
@@ -190,7 +191,7 @@ class _FinancePermissionsScreenState extends State<FinancePermissionsScreen> {
             )
           else
             Container(
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: AppShadows.card),
               child: Column(
                 children: [
                   for (int i = 0; i < list.length; i++) ...[

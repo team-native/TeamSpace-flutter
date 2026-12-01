@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:teamspace/data/models/rule_models.dart';
+import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/rule_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class RuleDetailScreen extends StatefulWidget {
   const RuleDetailScreen({super.key});
@@ -13,12 +16,15 @@ class RuleDetailScreen extends StatefulWidget {
 
 class _RuleDetailScreenState extends State<RuleDetailScreen> {
   bool _started = false;
-  String _id = '';
+  String _id = ''; // = doc의 slug
 
   bool _isReadConfirmed = false;
+  bool _isMarkingRead = false;
   bool _isLoading = true;
   String? _errorMessage;
   RuleItem? _rule;
+  List<RuleRevisionEntry> _history = const [];
+  bool _isAdmin = false; // Admin만 "개정" 버튼이 보여요
 
   @override
   void didChangeDependencies() {
@@ -27,6 +33,20 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
     _started = true;
     _id = GoRouterState.of(context).uri.queryParameters['id'] ?? '';
     _load();
+    _loadRole();
+  }
+
+  /// GET /me 의 roles 에 Admin이 있으면 "개정" 버튼을 보여줘요
+  Future<void> _loadRole() async {
+    try {
+      final me = await HomeRepository.instance.getMe();
+      if (!mounted) return;
+      setState(() {
+        _isAdmin = me.roles.any((r) => r.trim().toLowerCase() == 'admin');
+      });
+    } on Object {
+      // 역할을 못 불러오면 그냥 버튼만 숨겨요
+    }
   }
 
   Future<void> _load() async {
@@ -43,9 +63,11 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
     });
     try {
       final rule = await RuleRepository.instance.getRule(_id);
+      final history = await RuleRepository.instance.getRuleHistory(_id);
       if (!mounted) return;
       setState(() {
         _rule = rule;
+        _history = history;
         _isLoading = false;
       });
     } on Object catch (e) {
@@ -57,8 +79,40 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
     }
   }
 
+  /// [개정] → 규칙 개정 화면으로 이동, 저장하고 돌아오면 다시 불러와요
+  Future<void> _openRevise() async {
+    final rule = _rule;
+    if (rule == null) return;
+    final saved = await context.push<bool>(AppRoutes.ruleRevise, extra: rule);
+    if (saved == true && mounted) {
+      _load();
+    }
+  }
+
+  /// POST /docs/{slug}/read — 읽음 확인 (취소는 로컬에서만, 서버에 "취소" API는 없어요)
+  Future<void> _toggleRead() async {
+    if (_isMarkingRead || _id.isEmpty) return;
+    if (_isReadConfirmed) {
+      setState(() => _isReadConfirmed = false);
+      return;
+    }
+    setState(() => _isMarkingRead = true);
+    try {
+      await RuleRepository.instance.markRuleRead(_id);
+      if (!mounted) return;
+      setState(() {
+        _isReadConfirmed = true;
+        _isMarkingRead = false;
+      });
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() => _isMarkingRead = false);
+      _toast(e.toString());
+    }
+  }
+
   // 💡 09-3 변경 내역 모달 바텀시트 띄우기 메서드 (서버에 변경 내역이 있을 때만 호출돼요)
-  void _showRevisionHistoryBottomSheet(BuildContext context, List<Map<String, dynamic>> history) {
+  void _showRevisionHistoryBottomSheet(BuildContext context, List<RuleRevisionEntry> history) {
     const textDark = Color(0xFF111827);
     const textSub = Color(0xFF64748B);
 
@@ -126,10 +180,10 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
               // 3. 타임라인 목록 (서버가 내려준 실제 변경 내역)
               for (var i = 0; i < history.length; i++)
                 _buildTimelineItem(
-                  version: (history[i]['version'] ?? '').toString(),
-                  date: (history[i]['date'] ?? '').toString(),
-                  title: (history[i]['title'] ?? '').toString(),
-                  author: (history[i]['author'] ?? '').toString(),
+                  version: history[i].ver,
+                  date: history[i].date,
+                  title: history[i].note.isEmpty ? '개정' : history[i].note,
+                  author: history[i].who,
                   isPrimary: i == 0,
                   isLast: i == history.length - 1,
                 ),
@@ -159,7 +213,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 왼쪽 타임라인 점 & 선
           SizedBox(
             width: 24,
             child: Column(
@@ -184,8 +237,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
             ),
           ),
           const SizedBox(width: 8),
-
-          // 오른쪽 컨텐츠
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 24),
@@ -255,7 +306,7 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
     const textLightGrey = Color(0xFF94A3B8);
 
     final rule = _rule;
-    final history = rule?.history ?? const <Map<String, dynamic>>[];
+    final history = _history;
     final contentParagraphs = (rule?.content ?? '')
         .split(RegExp(r'\n+'))
         .map((e) => e.trim())
@@ -267,7 +318,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // 1. 상단 앱바 (뒤로가기, 북마크, 다운로드)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
@@ -279,16 +329,10 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
@@ -299,6 +343,27 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                   ),
                   Row(
                     children: [
+                      // 💡 Admin 전용 "개정" 버튼: 규칙 개정 화면(AppRoutes.ruleRevise)으로 연결
+                      if (_isAdmin && !_isLoading && _rule != null) ...[
+                        InkWell(
+                          onTap: _openRevise,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.edit_outlined,
+                              color: primaryBlue,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       InkWell(
                         onTap: () => _toast('준비 중이에요.'),
                         borderRadius: BorderRadius.circular(20),
@@ -339,8 +404,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                 ],
               ),
             ),
-
-            // 2. 본문 스크롤 영역
             Expanded(
               child: _isLoading
                   ? const Padding(
@@ -359,8 +422,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 8),
-
-                    // 상단 태그 (RULE / 상태)
                     Row(
                       children: [
                         Container(
@@ -397,8 +458,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-
-                    // 메인 문서 타이틀
                     Text(
                       rule?.title.isNotEmpty == true ? rule!.title : '제목 없음',
                       style: const TextStyle(
@@ -410,21 +469,13 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-
-                    // 메타 정보 요약 박스
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.02),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         children: [
@@ -439,8 +490,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                             child: Divider(height: 1, color: Color(0xFFF1F5F9)),
                           ),
                           _buildMetaRow('담당 부서', rule?.department.isNotEmpty == true ? rule!.department : '정보 없음'),
-
-                          // 💡 서버에 변경 내역이 있을 때만 "N건 보기" 행이 보여요
                           if (history.isNotEmpty) ...[
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 12),
@@ -484,8 +533,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-
-                    // 본문 (서버가 내려준 실제 내용을 문단별로 보여줘요)
                     if (contentParagraphs.isEmpty)
                       const EmptyStateView(
                         icon: Icons.description_outlined,
@@ -508,8 +555,6 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                 ),
               ),
             ),
-
-            // 3. 하단 고정 읽음 확인 바
             if (!_isLoading && _errorMessage == null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -555,11 +600,7 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                     SizedBox(
                       height: 44,
                       child: ElevatedButton(
-                        onPressed: () {
-                          setState(() {
-                            _isReadConfirmed = !_isReadConfirmed;
-                          });
-                        },
+                        onPressed: _isMarkingRead ? null : _toggleRead,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _isReadConfirmed
                               ? const Color(0xFFE2E8F0)
@@ -570,7 +611,13 @@ class _RuleDetailScreenState extends State<RuleDetailScreen> {
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                         ),
-                        child: Text(
+                        child: _isMarkingRead
+                            ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                            : Text(
                           _isReadConfirmed ? '확인 취소' : '읽음 확인',
                           style: TextStyle(
                             fontSize: 14,

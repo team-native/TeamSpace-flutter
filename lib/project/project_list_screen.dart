@@ -7,9 +7,11 @@ import 'package:teamspace/app/departments.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/project_models.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/data/repositories/people_repository.dart';
 import 'package:teamspace/data/repositories/project_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 // 1. 상태 Enum (서버 status 값과 같은 이름이에요)
 enum ProjectStatus {
@@ -87,12 +89,27 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
 
   bool get _isPm => widget.isPm || _roleIsPm;
 
+  // 부서 필터 선택지: 우선 하드코딩 목록으로 바로 보여주고, 서버 목록을 받으면 교체해요.
+  // (GET /departments 호출이 실패해도 화면은 그대로 동작해요.)
+  List<String> _departmentOptions = Departments.official;
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     _load();
     _loadRole();
+    _loadDepartments();
+  }
+
+  Future<void> _loadDepartments() async {
+    try {
+      final depts = await PeopleRepository.instance.getDepartments();
+      if (!mounted || depts.isEmpty) return;
+      setState(() => _departmentOptions = depts);
+    } on Object {
+      // 실패하면 기존 하드코딩 목록을 그대로 써요.
+    }
   }
 
   @override
@@ -205,7 +222,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.symmetric(vertical: 12),
             children: [
-              for (final d in ['전체', ...Departments.official])
+              for (final d in ['전체', ..._departmentOptions])
                 ListTile(
                   title: Text(d == '전체' ? '부서 전체' : d),
                   trailing: (d == '전체' ? _dept == null : _dept == d)
@@ -256,16 +273,10 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
@@ -393,6 +404,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: const Color(0xFFE2E8F0)),
+                          boxShadow: AppShadows.card,
                         ),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 2),
@@ -582,6 +594,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                           color: const Color(0xFFFDF8EE),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: const Color(0xFFFBE6C2)),
+                          boxShadow: AppShadows.card,
                         ),
                         child: InkWell(
                           onTap: () => _open(AppRoutes.projectApply),
@@ -693,13 +706,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),

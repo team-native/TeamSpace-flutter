@@ -5,7 +5,9 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/community_models.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/widgets/attachment_list_card.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import '../app/router.dart';
 
 /// 공지 상세
@@ -450,6 +452,7 @@ class _TeamNoticeDetailScreenState extends State<TeamNoticeDetailScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(20),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Row(
                   children: [
@@ -502,6 +505,17 @@ class _TeamNoticeDetailScreenState extends State<TeamNoticeDetailScreen> {
             const SizedBox(height: 32),
           ],
 
+          // 첨부 파일 섹션 — GET /uploads/{id}로 내려받아 기기 기본 뷰어로 열어요
+          if (notice.attachments.isNotEmpty) ...[
+            AttachmentListCard(
+              title: '첨부 파일',
+              files: notice.attachments
+                  .map((f) => AttachmentRef(id: f.id, url: f.url, filename: f.filename, sizeText: f.sizeText))
+                  .toList(),
+            ),
+            const SizedBox(height: 24),
+          ],
+
           // 관리자 확인 현황 카드
           if (_canEdit) ...[
             Container(
@@ -511,13 +525,7 @@ class _TeamNoticeDetailScreenState extends State<TeamNoticeDetailScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFFF1F5F9)),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.02),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,9 +607,13 @@ class _TeamNoticeDetailScreenState extends State<TeamNoticeDetailScreen> {
           ],
 
           // 하단 버튼
-          SizedBox(
+          Container(
             width: double.infinity,
             height: 52,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: AppShadows.card,
+            ),
             child: ElevatedButton(
               onPressed: notice.confirmedByMe || _isConfirming ? null : _confirm,
               style: ElevatedButton.styleFrom(

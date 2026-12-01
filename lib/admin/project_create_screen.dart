@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 프로젝트 등록 (Admin)
 /// POST /admin/projects  {name, client, status, startDate, endDate, pm, description}
@@ -122,7 +123,7 @@ class _ProjectCreateScreenState extends State<ProjectCreateScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -217,9 +218,13 @@ class _ProjectCreateScreenState extends State<ProjectCreateScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: AppShadows.card,
+              ),
               child: ElevatedButton(
                 onPressed: _isSaving ? null : _submit,
                 style: ElevatedButton.styleFrom(

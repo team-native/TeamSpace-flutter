@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/event_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class CreateScheduleScreen extends StatefulWidget {
   const CreateScheduleScreen({super.key});
@@ -220,6 +221,7 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Row(
                         children: _categories.map((cat) {
@@ -260,6 +262,7 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         children: [
@@ -332,6 +335,7 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -405,9 +409,13 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
                     const SizedBox(height: 20),
 
                     // 일정 등록 버튼
-                    SizedBox(
+                    Container(
                       width: double.infinity,
                       height: 52,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
+                      ),
                       child: ElevatedButton(
                         onPressed: _isSubmitting ? null : _submit,
                         style: ElevatedButton.styleFrom(
@@ -471,6 +479,7 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        boxShadow: AppShadows.card,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: TextField(

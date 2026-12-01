@@ -9,6 +9,7 @@ import 'package:teamspace/data/repositories/project_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
 import '../shared/widgets/default_profile_avatar.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 지원자 현황 (PM)
 /// 서버에 '지원서 목록 · 결과 등록' API가 아직 없어요.
@@ -172,12 +173,10 @@ class _ProjectApplicantReviewScreenState extends State<ProjectApplicantReviewScr
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.04), blurRadius: 6, offset: Offset(0, 2)),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(Icons.chevron_left_rounded, color: _textDark, size: 24),
                     ),
@@ -284,7 +283,11 @@ class _ProjectApplicantReviewScreenState extends State<ProjectApplicantReviewScr
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: const Color(0x80EFF6FF), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(
+                color: const Color(0x80EFF6FF),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: AppShadows.card,
+              ),
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -331,9 +334,7 @@ class _ProjectApplicantReviewScreenState extends State<ProjectApplicantReviewScr
   BoxDecoration get _cardDecoration => BoxDecoration(
     color: Colors.white,
     borderRadius: BorderRadius.circular(24),
-    boxShadow: const [
-      BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.02), blurRadius: 8, offset: Offset(0, 2)),
-    ],
+    boxShadow: AppShadows.card,
   );
 
   Widget _buildSummaryCard(String projectId) {

@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/people_models.dart';
 import 'package:teamspace/data/repositories/people_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 멤버 관리 (Admin)
 /// - GET /people  (조직도 + 계정 합쳐진 목록, 전체를 가져와서 화면에서 검색·필터해요)
@@ -169,7 +170,7 @@ class _MemberListScreenState extends State<MemberListScreen> {
           Container(
             height: 46,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), boxShadow: AppShadows.card),
             child: Row(
               children: [
                 const Icon(Icons.search_rounded, color: Color(0xFF9CA3AF), size: 20),
@@ -204,7 +205,7 @@ class _MemberListScreenState extends State<MemberListScreen> {
             )
           else
             Container(
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: AppShadows.card),
               child: Column(
                 children: [
                   for (int i = 0; i < list.length; i++) ...[

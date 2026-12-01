@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 은행 거래 (Admin)
 /// - GET /finance/bank-accounts  → 연동 계좌 상태
@@ -243,7 +244,7 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
     final account = _account;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -264,9 +265,13 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          SizedBox(
+          Container(
             width: double.infinity,
             height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: AppShadows.card,
+            ),
             child: ElevatedButton(
               onPressed: _isSyncing ? null : _sync,
               style: ElevatedButton.styleFrom(
@@ -321,7 +326,7 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -376,9 +381,13 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
               ],
             )
           else if (item.readyToCommit)
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: AppShadows.card,
+              ),
               child: ElevatedButton(
                 onPressed: () => _commit(item),
                 style: ElevatedButton.styleFrom(

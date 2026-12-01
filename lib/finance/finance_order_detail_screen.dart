@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/finance_models.dart';
 import 'package:teamspace/data/repositories/finance_repository.dart';
+import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import '../app/router.dart';
 
 class FinanceOrderDetailScreen extends StatefulWidget {
   const FinanceOrderDetailScreen({super.key});
@@ -24,6 +26,7 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
   String? _errorMessage;
   FinanceContract? _contract;
   List<FinanceSummaryPool> _pools = const [];
+  bool _canManage = false; // Admin · FA만 계약 정보 등록 · 수정 가능
 
   @override
   void didChangeDependencies() {
@@ -39,6 +42,25 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
       _project = _project.isNotEmpty ? _project : extra.project;
     }
     _load();
+    _loadPermission();
+  }
+
+  Future<void> _loadPermission() async {
+    try {
+      final me = await HomeRepository.instance.getMe();
+      if (!mounted) return;
+      setState(() => _canManage = me.hasRole('admin') || me.hasRole('fa'));
+    } on ApiException {
+      // 권한 조회에 실패해도 상세 정보는 그대로 보여주고, 등록 · 수정 버튼만 숨겨요.
+    }
+  }
+
+  Future<void> _openContractForm() async {
+    final changed = await context.push<bool>(
+      AppRoutes.financeContractForm,
+      extra: _contract ?? (_project.isNotEmpty ? _project : null),
+    );
+    if (changed == true) _load();
   }
 
   Future<void> _load() async {
@@ -80,10 +102,10 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const cardBorderColor = Color(0x1A000000);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textGrey2 = Color(0xFF4E5968);
 
     final receipt = _receipt;
     final contract = _contract;
@@ -100,20 +122,30 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: bgColor,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, color: textDark, size: 28),
+          icon: const Icon(Icons.chevron_left_rounded, color: textDark, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           '수주 상세',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textDark),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textDark, letterSpacing: -0.16),
         ),
         centerTitle: true,
         actions: [
+          if (_canManage)
+            IconButton(
+              icon: Icon(
+                contract == null ? Icons.add_circle_outline_rounded : Icons.edit_outlined,
+                color: textDark,
+                size: 20,
+              ),
+              onPressed: _openContractForm,
+            ),
           IconButton(
-            icon: const Icon(Icons.link_rounded, color: textDark, size: 22),
+            icon: const Icon(Icons.link_rounded, color: textDark, size: 20),
             onPressed: () => _toast('준비 중이에요.'),
           ),
         ],
@@ -138,10 +170,13 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: cardBorderColor),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x08000D1A), blurRadius: 12, offset: Offset(0, 8)),
+                  BoxShadow(color: Color(0x0A000D1A), blurRadius: 6, offset: Offset(0, 2)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,14 +185,14 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEBF3FF),
-                            borderRadius: BorderRadius.circular(6),
+                            color: const Color(0xFFF2F2F1),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
                             status,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: primaryBlue),
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2E9A69)),
                           ),
                         ),
                       ],
@@ -165,17 +200,17 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
                   SizedBox(height: status.isNotEmpty ? 12 : 0),
                   Text(
                     title.isNotEmpty ? title : '프로젝트 미지정',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: textDark),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: textDark, letterSpacing: -0.55),
                   ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(fontSize: 12, color: textGrey),
+                      style: const TextStyle(fontSize: 12, color: textGrey2),
                     ),
                   ],
                   const SizedBox(height: 16),
-                  const Divider(color: Color(0xFFF3F4F6)),
+                  const Divider(color: Color(0xFFE5E8EB)),
                   const SizedBox(height: 12),
                   const Text('계약 금액', style: TextStyle(fontSize: 12, color: textGrey)),
                   const SizedBox(height: 4),
@@ -186,9 +221,10 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
                       Text(
                         amount != null ? _money.format(amount) : '확인 필요',
                         style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
                           color: textDark,
+                          letterSpacing: -0.9,
                         ),
                       ),
                       if (amount != null) ...[
@@ -196,7 +232,7 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
                         const Text(
                           '원',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: textDark,
                           ),
@@ -222,10 +258,12 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cardBorderColor),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x0A000D1A), blurRadius: 6, offset: Offset(0, 2)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,10 +291,13 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cardBorderColor),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x08000D1A), blurRadius: 12, offset: Offset(0, 8)),
+                    BoxShadow(color: Color(0x0A000D1A), blurRadius: 6, offset: Offset(0, 2)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,10 +323,13 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: cardBorderColor),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x08000D1A), blurRadius: 12, offset: Offset(0, 8)),
+                  BoxShadow(color: Color(0x0A000D1A), blurRadius: 6, offset: Offset(0, 2)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,7 +378,7 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
                     ),
                   if (contract?.fileName.isNotEmpty == true) ...[
                     const SizedBox(height: 2),
-                    const Divider(color: Color(0xFFF3F4F6)),
+                    const Divider(color: Color(0xFFE5E8EB)),
                     const SizedBox(height: 8),
                     InkWell(
                       onTap: () => _toast('준비 중이에요.'),
@@ -365,23 +409,23 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
     return Row(
       children: [
         Container(
-          width: 22,
-          height: 22,
+          width: 20,
+          height: 20,
           decoration: BoxDecoration(
-            color: isDone ? const Color(0xFF2F80ED) : const Color(0xFFE5E7EB),
-            shape: BoxShape.circle,
+            color: isDone ? const Color(0xFF3182F6) : const Color(0xFFE5E8EB),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: isDone
-              ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
+              ? const Icon(Icons.check_rounded, color: Colors.white, size: 12)
               : null,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF111827))),
+            Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF191F28))),
             if (subtitle.isNotEmpty)
-              Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+              Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF8B95A1))),
           ],
         ),
       ],
@@ -390,10 +434,10 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
 
   Widget _buildStepLine() {
     return Container(
-      margin: const EdgeInsets.only(left: 10, top: 4, bottom: 4),
+      margin: const EdgeInsets.only(left: 9, top: 4, bottom: 4),
       width: 2,
       height: 16,
-      color: const Color(0xFF2F80ED),
+      color: const Color(0xFF3182F6),
     );
   }
 
@@ -401,8 +445,8 @@ class _FinanceOrderDetailScreenState extends State<FinanceOrderDetailScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
-        Text(amount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF111827))),
+        Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF8B95A1))),
+        Text(amount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF191F28))),
       ],
     );
   }

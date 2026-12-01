@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -7,7 +10,217 @@ import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/project_repository.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'approval_form_widgets.dart';
+
+// ===========================================================================
+// 💡 카드 5개 아이콘 전부 Flutter 기본 Icons 대신 CustomPainter로 직접 그렸어요.
+// 전부 24x24 기준 좌표, 같은 선 굵기(1.7)·같은 끝 모양(round)이라 통일돼 보여요.
+// ===========================================================================
+
+/// 1. 비용 승인 요청 — 지갑 (뚜껑 + 테두리에 걸쳐있는 동그란 동전 슬롯)
+class _WalletIconPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+
+  _WalletIconPainter({required this.color, this.strokeWidth = 1.7});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final s = size.width / 24;
+    const r = 2.0;
+
+    // 💡 오른쪽 벽 중간(y:10~17)에 동전 슬롯이 들어갈 자리를 비워두고,
+    // 그 자리에 원을 따로 그려서 '테두리에 걸쳐있는 동그라미' 모양을 만들었어요.
+    final outline = Path()
+      ..moveTo((4 + r) * s, 4 * s)
+      ..lineTo((14 - r) * s, 4 * s)
+      ..arcToPoint(Offset(14 * s, (4 + r) * s), radius: Radius.circular(r * s))
+      ..lineTo(14 * s, 7 * s)
+      ..lineTo((20 - 1.5) * s, 7 * s)
+      ..arcToPoint(Offset(20 * s, 8.5 * s), radius: Radius.circular(1.5 * s))
+      ..lineTo(20 * s, 10 * s)
+      ..moveTo(20 * s, 17 * s) // 슬롯 자리는 선을 끊고 다시 시작해요
+      ..lineTo(20 * s, (20 - r) * s)
+      ..arcToPoint(Offset((20 - r) * s, 20 * s), radius: Radius.circular(r * s))
+      ..lineTo((4 + r) * s, 20 * s)
+      ..arcToPoint(Offset(4 * s, (20 - r) * s), radius: Radius.circular(r * s))
+      ..lineTo(4 * s, (4 + r) * s)
+      ..arcToPoint(Offset((4 + r) * s, 4 * s), radius: Radius.circular(r * s));
+
+    canvas.drawPath(outline, paint);
+
+    // 동전 슬롯 — 벽 선 위에 절반씩 걸치는 동그라미
+    canvas.drawCircle(Offset(20 * s, 13.5 * s), 3.2 * s, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WalletIconPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
+}
+
+/// 2. 프로젝트 인력 지원 — 사람 둘 (뒤에 작은 사람 + 앞에 큰 사람)
+class _PeopleIconPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+
+  _PeopleIconPainter({required this.color, this.strokeWidth = 1.7});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final s = size.width / 24;
+
+    // 💡 몸통 곡선(U자)을 pi(180도) ~ pi+pi(360도)로 고정해서, 어중간한 각도 때문에
+    // 반달처럼 깨져 보이던 걸 좌우 대칭인 정확한 U자 모양으로 고쳤어요.
+
+    // 뒤쪽(작은) 사람
+    canvas.drawCircle(Offset(7 * s, 9 * s), 2 * s, paint);
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(7 * s, 18 * s), radius: 4.3 * s),
+      pi,
+      pi,
+      false,
+      paint,
+    );
+
+    // 앞쪽(큰) 사람
+    canvas.drawCircle(Offset(15.5 * s, 8 * s), 2.6 * s, paint);
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(15.5 * s, 18.5 * s), radius: 5.3 * s),
+      pi,
+      pi,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PeopleIconPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
+}
+
+/// 3. 프로젝트 관련 요청서 — 달력 (몸통 + 상단 구분선 + 위로 튀어나온 고리 2개)
+class _CalendarIconPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+
+  _CalendarIconPainter({required this.color, this.strokeWidth = 1.7});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final s = size.width / 24;
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(4 * s, 6 * s, 20 * s, 20 * s),
+        Radius.circular(2.2 * s),
+      ),
+      paint,
+    );
+    canvas.drawLine(Offset(4 * s, 10 * s), Offset(20 * s, 10 * s), paint);
+    canvas.drawLine(Offset(8 * s, 4 * s), Offset(8 * s, 7.6 * s), paint);
+    canvas.drawLine(Offset(16 * s, 4 * s), Offset(16 * s, 7.6 * s), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CalendarIconPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
+}
+
+/// 4. 운영 관련 요청서 — 슬라이더 3줄 (가로선 + 손잡이 동그라미)
+class _TuneIconPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+
+  _TuneIconPainter({required this.color, this.strokeWidth = 1.7});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final linePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+    final knobPaint = Paint()..color = color;
+    final s = size.width / 24;
+
+    void sliderLine(double y, double knobX) {
+      canvas.drawLine(Offset(4 * s, y * s), Offset(20 * s, y * s), linePaint);
+      canvas.drawCircle(Offset(knobX * s, y * s), 1.8 * s, knobPaint);
+    }
+
+    sliderLine(7, 15);
+    sliderLine(12, 9);
+    sliderLine(17, 17);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TuneIconPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
+}
+
+/// 5. 기타 내부 문서 — 종이 (오른쪽 위 접힌 모서리 + 글자 줄 3개)
+class _DocumentIconPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+
+  _DocumentIconPainter({required this.color, this.strokeWidth = 1.7});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final s = size.width / 24;
+
+    final path = Path()
+      ..moveTo(6 * s, 3 * s)
+      ..lineTo(14 * s, 3 * s)
+      ..lineTo(19 * s, 8 * s)
+      ..lineTo(19 * s, 19.5 * s)
+      ..arcToPoint(Offset(17 * s, 21.5 * s), radius: Radius.circular(2 * s))
+      ..lineTo(8 * s, 21.5 * s)
+      ..arcToPoint(Offset(6 * s, 19.5 * s), radius: Radius.circular(2 * s))
+      ..close();
+
+    final fold = Path()
+      ..moveTo(14 * s, 3 * s)
+      ..lineTo(14 * s, 8 * s)
+      ..lineTo(19 * s, 8 * s);
+
+    canvas.drawPath(path, paint);
+    canvas.drawPath(fold, paint);
+    canvas.drawLine(Offset(9 * s, 12 * s), Offset(16 * s, 12 * s), paint);
+    canvas.drawLine(Offset(9 * s, 15.5 * s), Offset(16 * s, 15.5 * s), paint);
+    canvas.drawLine(Offset(9 * s, 19 * s), Offset(13 * s, 19 * s), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DocumentIconPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
+}
 
 /// 결재 올리기
 /// - POST  /approvals          새 결재 제출 · 임시 저장('작성 중')
@@ -229,6 +442,83 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
     return ok;
   }
 
+  // ───────────────────────── 첨부파일 (견적서 · 영수증) ─────────────────────────
+
+  /// 기기에서 파일을 고르고 POST /uploads 로 올린 뒤, 시트의 files 목록에 추가해요.
+  Future<void> _addAttachment({
+    required BuildContext sheetContext,
+    required StateSetter setState,
+    required List<ApprovalFile> files,
+    required void Function(bool) setUploading,
+  }) async {
+    PlatformFile? picked;
+    try {
+      picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+      );
+    } on Object {
+      if (sheetContext.mounted) showApprovalToast(sheetContext, '파일을 선택하지 못했어요.');
+      return;
+    }
+    if (picked == null) return; // 사용자가 선택 취소
+    final path = picked.path;
+    if (path == null) {
+      if (sheetContext.mounted) showApprovalToast(sheetContext, '파일을 선택하지 못했어요.');
+      return;
+    }
+    setUploading(true);
+    try {
+      final uploaded = await ApprovalRepository.instance.uploadFile(path, filename: picked.name);
+      if (sheetContext.mounted) setState(() => files.add(uploaded));
+    } on ApiException catch (e) {
+      if (sheetContext.mounted) showApprovalToast(sheetContext, e.message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  /// '첨부' 폼 필드 — 추가 버튼 + 이미 추가한 파일 칩 목록 (탭하면 빼요)
+  Widget _attachmentField({
+    required BuildContext sheetContext,
+    required StateSetter setState,
+    required List<ApprovalFile> files,
+    required bool uploading,
+    required void Function(bool) setUploading,
+  }) {
+    return Column(
+      children: [
+        buildApprovalAddFileButton(
+          onTap: uploading
+              ? null
+              : () => _addAttachment(
+            sheetContext: sheetContext,
+            setState: setState,
+            files: files,
+            setUploading: setUploading,
+          ),
+        ),
+        if (uploading) ...[
+          const SizedBox(height: 8),
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+        for (final f in files) ...[
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: () => setState(() => files.remove(f)),
+            child: buildApprovalFileChip(
+              f.sizeText.isEmpty ? '${f.filename} · 탭하면 빼요' : '${f.filename} · ${f.sizeText} · 탭하면 빼요',
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   /// 프로젝트 선택 팝업
   Future<String?> _pickProjectName(BuildContext sheetContext, String current) async {
     if (_projects.isEmpty) {
@@ -375,7 +665,11 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             // 1. 05-5 비용 승인 요청 시트
             _buildTypeCard(
               context: context,
-              icon: Icons.account_balance_wallet_outlined,
+              iconWidget: SizedBox(
+                width: 26,
+                height: 26,
+                child: CustomPaint(painter: _WalletIconPainter(color: primaryBlue)),
+              ),
               title: '비용 승인 요청',
               subtitle: '물품 · 도구 구독 · 외부 비용',
               onTap: () => _showExpenseApprovalSheet(context),
@@ -387,7 +681,11 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             // 2. 05-6 프로젝트 인력 지원 시트
             _buildTypeCard(
               context: context,
-              icon: Icons.people_outline_rounded,
+              iconWidget: SizedBox(
+                width: 26,
+                height: 26,
+                child: CustomPaint(painter: _PeopleIconPainter(color: primaryBlue)),
+              ),
               title: '프로젝트 인력 지원',
               subtitle: '필요한 직군과 인원 배정',
               onTap: () => _showStaffingRequestSheet(context),
@@ -399,7 +697,11 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             // 3. 05-12 프로젝트 관련 요청서 시트
             _buildTypeCard(
               context: context,
-              icon: Icons.calendar_today_outlined,
+              iconWidget: SizedBox(
+                width: 26,
+                height: 26,
+                child: CustomPaint(painter: _CalendarIconPainter(color: primaryBlue)),
+              ),
               title: '프로젝트 관련 요청서',
               subtitle: '일정 변경 · 예산 · 인원 조정',
               onTap: () => _showProjectRequestSheet(context),
@@ -411,7 +713,11 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             // 4. 05-13 운영 관련 요청서 시트
             _buildTypeCard(
               context: context,
-              icon: Icons.tune_rounded,
+              iconWidget: SizedBox(
+                width: 26,
+                height: 26,
+                child: CustomPaint(painter: _TuneIconPainter(color: primaryBlue)),
+              ),
               title: '운영 관련 요청서',
               subtitle: '물품 · 시설 · 행사 · 규정',
               onTap: () => _showOperationsRequestSheet(context),
@@ -423,7 +729,11 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             // 5. 05-11 기타 내부 문서 시트
             _buildTypeCard(
               context: context,
-              icon: Icons.description_outlined,
+              iconWidget: SizedBox(
+                width: 26,
+                height: 26,
+                child: CustomPaint(painter: _DocumentIconPainter(color: primaryBlue)),
+              ),
               title: '기타 내부 문서',
               subtitle: '자유 양식 보고 · 공유',
               onTap: () => _showGeneralDocumentSheet(context),
@@ -440,7 +750,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
 
   Widget _buildTypeCard({
     required BuildContext context,
-    required IconData icon,
+    required Widget iconWidget,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
@@ -454,28 +764,26 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: cardBorderColor, width: 1),
+          boxShadow: AppShadows.card,
         ),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
                 color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: Icon(
-                icon,
-                color: primaryBlue,
-                size: 22,
-              ),
+              alignment: Alignment.center,
+              child: iconWidget,
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,7 +791,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: textDark,
                     ),
@@ -492,7 +800,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       color: Color(0xFF9CA3AF),
                     ),
                   ),
@@ -502,7 +810,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                       Text(
                         '요청하기',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: primaryBlue,
                         ),
@@ -511,7 +819,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                       Icon(
                         Icons.arrow_forward_rounded,
                         color: primaryBlue,
-                        size: 16,
+                        size: 18,
                       ),
                     ],
                   ),
@@ -732,6 +1040,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
       text: edit != null && edit.amountValue > 0 ? formatAmount(edit.amountValue) : '',
     );
     final reasonController = TextEditingController(text: edit?.reason ?? '');
+    final files = List<ApprovalFile>.from(edit?.files ?? const <ApprovalFile>[]);
+    bool uploadingFile = false;
     String? working; // 'draft' · 'submit'
 
     Map<String, dynamic> body() => {
@@ -743,6 +1053,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
       'amount': parseAmount(amountController.text),
       'useDate': _apiFmt.format(scheduledDate),
       'reason': reasonController.text.trim(),
+      'files': files.map((f) => f.toJson()).toList(),
     };
 
     showModalBottomSheet(
@@ -835,8 +1146,12 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   const SizedBox(height: 16),
                   buildApprovalFormField(
                     label: '첨부 (견적서 · 영수증)',
-                    child: buildApprovalAddFileButton(
-                      onTap: () => showApprovalToast(context, '파일 첨부는 준비 중이에요.'),
+                    child: _attachmentField(
+                      sheetContext: context,
+                      setState: setState,
+                      files: files,
+                      uploading: uploadingFile,
+                      setUploading: (v) => setState(() => uploadingFile = v),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1044,6 +1359,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
     final details = edit?.raw['details'];
     final peopleController = TextEditingController(text: details is Map ? '${details['people'] ?? ''}' : '');
     final reasonController = TextEditingController(text: edit?.reason ?? '');
+    final files = List<ApprovalFile>.from(edit?.files ?? const <ApprovalFile>[]);
+    bool uploadingFile = false;
     String? working;
 
     Map<String, dynamic> body() => {
@@ -1055,6 +1372,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
       'period': periodRange,
       'reason': reasonController.text.trim(),
       'details': {'people': peopleController.text.trim()},
+      'files': files.map((f) => f.toJson()).toList(),
     };
 
     showModalBottomSheet(
@@ -1161,8 +1479,12 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   const SizedBox(height: 16),
                   buildApprovalFormField(
                     label: '첨부 (선택)',
-                    child: buildApprovalAddFileButton(
-                      onTap: () => showApprovalToast(context, '파일 첨부는 준비 중이에요.'),
+                    child: _attachmentField(
+                      sheetContext: context,
+                      setState: setState,
+                      files: files,
+                      uploading: uploadingFile,
+                      setUploading: (v) => setState(() => uploadingFile = v),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1213,6 +1535,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
     );
     final quantityController = TextEditingController(text: details is Map ? '${details['quantity'] ?? ''}' : '');
     final reasonController = TextEditingController(text: edit?.reason ?? '');
+    final files = List<ApprovalFile>.from(edit?.files ?? const <ApprovalFile>[]);
+    bool uploadingFile = false;
     String? working;
 
     /// 제목 칸이 없어서 사유 첫 줄로 제목을 만들어요 ('물품 · 시설 요청' 대신)
@@ -1231,6 +1555,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
       'amount': parseAmount(amountController.text),
       'reason': reasonController.text.trim(),
       'details': {'quantity': quantityController.text.trim()},
+      'files': files.map((f) => f.toJson()).toList(),
     };
 
     showModalBottomSheet(
@@ -1329,8 +1654,12 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   const SizedBox(height: 16),
                   buildApprovalFormField(
                     label: '첨부 (선택)',
-                    child: buildApprovalAddFileButton(
-                      onTap: () => showApprovalToast(context, '파일 첨부는 준비 중이에요.'),
+                    child: _attachmentField(
+                      sheetContext: context,
+                      setState: setState,
+                      files: files,
+                      uploading: uploadingFile,
+                      setUploading: (v) => setState(() => uploadingFile = v),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1374,7 +1703,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
   void _showGeneralDocumentSheet(BuildContext context, {Approval? edit}) {
     final titleController = TextEditingController(text: edit?.title ?? '');
     final reasonController = TextEditingController(text: edit?.reason ?? '');
-    final files = edit?.files ?? const <ApprovalFile>[];
+    final files = List<ApprovalFile>.from(edit?.files ?? const <ApprovalFile>[]);
+    bool uploadingFile = false;
     String? working;
 
     Map<String, dynamic> body() => {
@@ -1382,6 +1712,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
       'type': '기타',
       'title': titleController.text.trim(),
       'reason': reasonController.text.trim(),
+      'files': files.map((f) => f.toJson()).toList(),
     };
 
     showModalBottomSheet(
@@ -1425,21 +1756,12 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   const SizedBox(height: 16),
                   buildApprovalFormField(
                     label: '첨부',
-                    child: Column(
-                      children: [
-                        buildApprovalAddFileButton(
-                          onTap: () => showApprovalToast(context, '파일 첨부는 준비 중이에요.'),
-                        ),
-                        for (final f in files) ...[
-                          const SizedBox(height: 8),
-                          GestureDetector(
-                            onTap: () => showApprovalToast(context, '첨부 파일 빼기는 준비 중이에요.'),
-                            child: buildApprovalFileChip(
-                              f.sizeText.isEmpty ? f.filename : '${f.filename} · ${f.sizeText}',
-                            ),
-                          ),
-                        ],
-                      ],
+                    child: _attachmentField(
+                      sheetContext: context,
+                      setState: setState,
+                      files: files,
+                      uploading: uploadingFile,
+                      setUploading: (v) => setState(() => uploadingFile = v),
                     ),
                   ),
                   const SizedBox(height: 16),

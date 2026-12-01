@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/home_models.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../shared/widgets/custom_bottom_nav_bar.dart';
 import '../shared/widgets/default_profile_avatar.dart';
@@ -18,6 +19,17 @@ class MySpaceDetailScreen extends StatefulWidget {
 
 class _MySpaceDetailScreenState extends State<MySpaceDetailScreen> {
   int _selectedBottomNavIndex = 4; // 내 공간 (인덱스 4)
+
+  // 💡 EditProfileScreen 과 같은 서버 avatarBackground 값 → 화면 색 매핑.
+  // 이게 없어서 프로필 편집에서 배경색을 바꿔도 이 화면은 항상 고정 색으로만 보였어요.
+  static const Map<String, Color> _avatarColors = {
+    'GRAY': Color(0xFFEBEBEB),
+    'BLUE': Color(0xFFDBEAFE),
+    'YELLOW': Color(0xFFFEF3C7),
+    'GREEN': Color(0xFFDCFCE7),
+    'PINK': Color(0xFFFCE7F3),
+    'WHITE': Color(0xFFFFFFFF),
+  };
 
   HomeDashboard? _dashboard; // GET /dashboard/home (프로필 + 받은 결재)
   bool _isLoading = true;
@@ -140,6 +152,7 @@ class _MySpaceDetailScreenState extends State<MySpaceDetailScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
+                    boxShadow: AppShadows.card,
                   ),
                   child: Column(
                     children: [
@@ -240,13 +253,15 @@ class _MySpaceDetailScreenState extends State<MySpaceDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: Row(
         children: [
           DefaultProfileAvatar(
             size: 48,
             imageUrl: me.photo,
-            backgroundColor: const Color(0xFFF1F5F9),
+            // 💡 고정 색 대신 me.avatarBackground 를 실제로 반영해요.
+            backgroundColor: _avatarColors[me.avatarBackground] ?? const Color(0xFFF1F5F9),
             silhouetteColor: Colors.white,
           ),
           const SizedBox(width: 14),
@@ -329,6 +344,7 @@ class _MySpaceDetailScreenState extends State<MySpaceDetailScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,6 +427,7 @@ class _MySpaceDetailScreenState extends State<MySpaceDetailScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Row(
                   children: [

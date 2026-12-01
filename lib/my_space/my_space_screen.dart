@@ -6,8 +6,8 @@ import 'package:teamspace/data/models/home_models.dart';
 import 'package:teamspace/data/models/my_space_models.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/my_space_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
-import '../shared/widgets/custom_bottom_nav_bar.dart';
 import '../shared/widgets/default_profile_avatar.dart';
 import '../app/router.dart';
 
@@ -19,7 +19,16 @@ class MySpaceScreen extends StatefulWidget {
 }
 
 class _MySpaceScreenState extends State<MySpaceScreen> {
-  int _selectedBottomNavIndex = 4; // 내 공간 (인덱스 4)
+  // 💡 EditProfileScreen 과 같은 서버 avatarBackground 값 → 화면 색 매핑.
+  // 이게 없어서 프로필 편집에서 배경색을 바꿔도 이 화면은 항상 고정 색으로만 보였어요.
+  static const Map<String, Color> _avatarColors = {
+    'GRAY': Color(0xFFEBEBEB),
+    'BLUE': Color(0xFFDBEAFE),
+    'YELLOW': Color(0xFFFEF3C7),
+    'GREEN': Color(0xFFDCFCE7),
+    'PINK': Color(0xFFFCE7F3),
+    'WHITE': Color(0xFFFFFFFF),
+  };
 
   // GET /dashboard/home  → 프로필, 받은 결재, 프로젝트, 일정
   HomeDashboard? _dashboard;
@@ -288,25 +297,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ],
         ),
       ),
-
-      // 하단 네비게이션 바
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: _selectedBottomNavIndex,
-        onTap: (index) {
-          if (_selectedBottomNavIndex == index) return;
-          setState(() => _selectedBottomNavIndex = index);
-
-          final route = switch (index) {
-            0 => AppRoutes.home,
-            1 => AppRoutes.financeDashboard,
-            2 => AppRoutes.approvalList,
-            3 => AppRoutes.documentList,
-            4 => AppRoutes.workspace,
-            _ => AppRoutes.home,
-          };
-          context.go(route);
-        },
-      ),
     );
   }
 
@@ -442,6 +432,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,8 +442,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 DefaultProfileAvatar(
                   size: 48,
                   imageUrl: me.photo,
-                  backgroundColor: const Color(0xFFF1F6FE),
-                  silhouetteColor: const Color(0xFF3182F6),
+                  backgroundColor: _avatarColors[me.avatarBackground] ?? const Color(0xFFF1F6FE),
+                  // 💡 MySpaceDetailScreen 과 똑같이 흰색으로 맞췄어요.
+                  silhouetteColor: Colors.white,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -531,6 +523,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFEFF6FF),
         borderRadius: BorderRadius.circular(24),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,9 +569,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          SizedBox(
+          Container(
             width: double.infinity,
             height: 46,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: AppShadows.card,
+            ),
             child: ElevatedButton(
               onPressed: () => _open(AppRoutes.todoList),
               style: ElevatedButton.styleFrom(
@@ -909,6 +906,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
+        boxShadow: AppShadows.card,
       ),
       child: child,
     );

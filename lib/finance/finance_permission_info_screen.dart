@@ -44,10 +44,9 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const cardBorderColor = Color(0x1A000000);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
 
     final summary = _summary;
 
@@ -62,16 +61,19 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
           child: GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Container(
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 18,
               ),
             ),
           ),
@@ -88,16 +90,12 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
           Center(
             child: Container(
               margin: const EdgeInsets.only(right: 16),
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
+              width: 34,
+              height: 34,
               child: const Icon(
                 Icons.more_horiz_rounded,
                 color: textDark,
-                size: 20,
+                size: 18,
               ),
             ),
           ),
@@ -119,10 +117,10 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
             ),
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFFF1F6FE),
+                borderRadius: BorderRadius.circular(100),
               ),
               child: const Text(
                 '일반 구성원 · 공개 요약',
@@ -142,18 +140,18 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: textDark,
-                height: 1.3,
-                letterSpacing: -0.4,
+                height: 1.4,
+                letterSpacing: -0.44,
               ),
             ),
             const SizedBox(height: 16),
 
             // 3. 안내 데모 정책 박스
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(16),
+                color: const Color(0xFFF1F6FE),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +167,7 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
                       '아래 공개 범위는 데모 정책이에요. 실제 재정 공개 기준은 운영 확정이 필요해요.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF4B5563),
+                        color: Color(0xFF4E5968),
                         height: 1.4,
                       ),
                     ),
@@ -181,11 +179,13 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
 
             // 4. 구성원 공개 요약 카드
             Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(18),
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: cardBorderColor, width: 1),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x08000D1A), blurRadius: 16, offset: Offset(0, 4)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,9 +193,10 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
                   const Text(
                     '구성원 공개 요약',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: textDark,
+                      letterSpacing: -0.3,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -205,20 +206,21 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
                         : '공개 요약',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: textGrey,
+                      color: Color(0xFF4E5968),
+                      height: 1.65,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     '${_money.format(summary?.figures.externalReceipts ?? 0)}원',
                     style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
                       color: textDark,
-                      letterSpacing: -0.5,
+                      letterSpacing: -0.6,
                     ),
                   ),
-                  const Divider(height: 28, color: Color(0xFFF3F4F6)),
+                  const Divider(height: 28, color: Color(0xFFE5E8EB)),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -255,7 +257,7 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
                     '누적 수주는 계약 기준이며, 실제 입금 합계나 사용 가능한 잔액과는 달라요.',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Color(0xFF9CA3AF),
+                      color: Color(0xFF8B95A1),
                       height: 1.4,
                     ),
                   ),
@@ -266,11 +268,13 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
 
             // 5. 현재 계정에서 제한된 정보 카드
             Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(18),
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: cardBorderColor, width: 1),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x08000D1A), blurRadius: 16, offset: Offset(0, 4)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,9 +282,10 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
                   const Text(
                     '현재 계정에서 제한된 정보',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: textDark,
+                      letterSpacing: -0.3,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -294,7 +299,7 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
                     '권한 밖 원문·계좌·개별 금액은 조회하거나 다운로드할 수 없어요. 비공개 숫자를 합계로 추정할 수 있는 세부 내역도 제공하지 않아요.',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Color(0xFF9CA3AF),
+                      color: Color(0xFF8B95A1),
                       height: 1.4,
                     ),
                   ),
@@ -305,86 +310,93 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
 
             // 6. 재정 알림 상자
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(24),
+                color: const Color(0xFFF1F6FE),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: const [
-                      Icon(
-                        Icons.notifications_none_rounded,
-                        color: primaryBlue,
-                        size: 20,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        '재정 알림은 수주·입금만',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: textDark,
-                        ),
-                      ),
-                    ],
+                  const Text(
+                    '재정 알림은 수주·입금만',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: textDark,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
+                  const Icon(
+                    Icons.notifications_none_rounded,
+                    color: primaryBlue,
+                    size: 24,
+                  ),
+                  const SizedBox(height: 12),
                   const Text(
                     '새 수주와 입금 발생을 알려드려요. 출금·지출 푸시는 보내지 않아요. 알림에서도 계정의 공개 범위를 적용해요.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF4B5563),
-                      height: 1.4,
+                      color: Color(0xFF4E5968),
+                      height: 1.65,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
             // 7. 하단 액션 버튼 영역
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 52,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2F4F6),
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: ElevatedButton(
                 onPressed: () => _toast('준비 중이에요.'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF3F4F6),
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: const Text(
                   '공개 범위 · 내 권한 확인',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF374151),
+                    color: Color(0xFF4E5968),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 10),
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 52,
+              decoration: BoxDecoration(
+                color: primaryBlue,
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: ElevatedButton(
                 onPressed: () => _toast('준비 중이에요.'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryBlue,
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: const Text(
                   'FA에 접근 권한 문의',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
@@ -406,32 +418,32 @@ class _FinancePermissionInfoScreenState extends State<FinancePermissionInfoScree
           children: [
             const Icon(
               Icons.lock_outline_rounded,
-              size: 18,
-              color: Color(0xFF8E8E93),
+              size: 16,
+              color: Color(0xFF4E5968),
             ),
             const SizedBox(width: 10),
             Text(
               title,
               style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF111827),
+                fontSize: 13,
+                fontWeight: FontWeight.normal,
+                color: Color(0xFF4E5968),
               ),
             ),
           ],
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
-            borderRadius: BorderRadius.circular(8),
+            color: const Color(0xFFF2F4F6),
+            borderRadius: BorderRadius.circular(100),
           ),
           child: Text(
             badgeText,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF6B7280),
+              color: Color(0xFF4E5968),
             ),
           ),
         ),

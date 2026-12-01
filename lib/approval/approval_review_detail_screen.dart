@@ -6,8 +6,10 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/approval_models.dart';
 import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/widgets/attachment_list_card.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 결재 검토 (받은 결재)
 /// - GET  /approvals/{id}              (extra 로 결재 id 문자열을 받아요)
@@ -331,6 +333,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
+                      boxShadow: AppShadows.card,
                     ),
                     child: Row(
                       children: [
@@ -419,6 +422,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
+                      boxShadow: AppShadows.card,
                     ),
                     child: Column(
                       children: [
@@ -460,6 +464,17 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   ),
                   const SizedBox(height: 24),
 
+                  // 3-1. 첨부파일 섹션 — GET /uploads/{id}로 내려받아 기기 기본 뷰어로 열어요
+                  if (a.files.isNotEmpty) ...[
+                    AttachmentListCard(
+                      title: '첨부',
+                      files: a.files
+                          .map((f) => AttachmentRef(id: f.id, url: f.url, filename: f.filename, sizeText: f.sizeText))
+                          .toList(),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+
                   // 4. 의견 남기기 입력 섹션
                   const Text(
                     '의견 남기기',
@@ -476,6 +491,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: const Color(0xFFE2E8F0)),
+                      boxShadow: AppShadows.card,
                     ),
                     child: Row(
                       children: [
@@ -525,8 +541,12 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
           child: Row(
             children: [
               Expanded(
-                child: SizedBox(
+                child: Container(
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isWorking
                         ? null
@@ -554,8 +574,12 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SizedBox(
+                child: Container(
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isWorking
                         ? null
@@ -642,11 +666,21 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
             // 시스템 뒤로가기(버튼·제스처)는 이 버튼들을 거치지 않고 바로 pop이 일어나서
             // TextField가 포커스를 쥔 채로 트리가 사라지며 _dependents.isEmpty 크래시가 났어요.
             // canPop을 false로 막고, 여기서도 똑같이 '포커스 해제 → pop' 순서로 직접 처리해요.
+            // 💡 여기서 FocusScope.of(dialogContext)를 쓰면 그 호출 자체가 dialogContext에
+            // 새 InheritedWidget 구독을 만드는데, 바로 다음 줄에서 그 dialogContext를
+            // pop으로 지워버려서 구독 정리가 안 끝난 채로 Element가 사라져요.
+            // 그게 바로 '_dependents.isEmpty' 크래시 원인이라, context에 의존하지 않는
+            // FocusManager.instance로 바꿨어요.
             canPop: false,
             onPopInvokedWithResult: (didPop, result) {
               if (didPop) return;
-              FocusScope.of(dialogContext).unfocus();
-              Navigator.pop(dialogContext);
+              // 💡 unfocus()는 '해제 요청'만 하고, 실제 정리(텍스트 선택 툴바 오버레이 제거 등)는
+              // 다음 프레임에 일어나요. 같은 프레임에서 바로 pop 해버리면 그 정리가 끝나기 전에
+              // Element가 통째로 사라져서 똑같은 크래시가 날 수 있어, pop을 한 프레임 미뤄요.
+              FocusManager.instance.primaryFocus?.unfocus();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+              });
             },
             child: Dialog(
               backgroundColor: Colors.transparent,
@@ -718,9 +752,13 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                             child: InkWell(
                               onTap: () {
                                 // 💡 포커스가 남아있는 채로 다이얼로그를 닫으면 크래시 날 수 있어서
-                                // pop 하기 전에 먼저 포커스를 해제해요.
-                                FocusScope.of(dialogContext).unfocus();
-                                Navigator.pop(dialogContext);
+                                // pop 하기 전에 먼저 포커스를 해제해요. (FocusScope.of(dialogContext)는
+                                // 지금 지우려는 context에 구독을 새로 만들어서 크래시 나니 쓰지 않아요.)
+                                // unfocus()의 실제 정리는 다음 프레임에 일어나서, pop도 한 프레임 미뤄요.
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                                });
                               },
                               borderRadius: const BorderRadius.only(
                                 bottomLeft: Radius.circular(24),
@@ -751,8 +789,14 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                                   return;
                                 }
                                 // 💡 여기도 마찬가지로 pop 전에 포커스부터 해제해요.
-                                FocusScope.of(dialogContext).unfocus();
-                                Navigator.pop(dialogContext);
+                                // (FocusScope.of(dialogContext) 대신 FocusManager.instance — 위와 동일한 이유)
+                                // unfocus()의 실제 정리는 다음 프레임에 일어나서, pop도 한 프레임 미뤄요.
+                                // _reject는 다이얼로그 바깥(요청자) 화면의 상태를 바꾸는 거라
+                                // dialogContext pop과는 별개로, pop을 예약한 뒤 바로 이어서 호출해도 안전해요.
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                                });
                                 _reject(reason);
                               },
                               borderRadius: const BorderRadius.only(

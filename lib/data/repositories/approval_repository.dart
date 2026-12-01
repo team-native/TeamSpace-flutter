@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:teamspace/core/network/api_client.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/approval_models.dart';
@@ -9,6 +10,7 @@ import 'package:teamspace/data/models/approval_models.dart';
 /// - PATCH /approvals/{id}                작성 중 · 반려된 내 결재 수정 (status '결재 대기'로 다시 제출)
 /// - POST  /approvals/{id}/approve | reject {reason} | cancel
 /// - POST  /approvals/{id}/comments {text}
+/// - POST  /uploads                       결재에 첨부하기 전, 파일을 먼저 올려서 id · url을 받아요.
 class ApprovalRepository {
   ApprovalRepository._();
   static final ApprovalRepository instance = ApprovalRepository._();
@@ -84,6 +86,20 @@ class ApprovalRepository {
   Future<ApprovalComment> addComment(String id, String text) async {
     final data = await ApiClient.instance.post('/approvals/$id/comments', body: {'text': text.trim()});
     return ApprovalComment.fromJson(_asMap(data));
+  }
+
+  /// POST /uploads (10MB 이하) — 결재에 첨부하기 전, 파일을 먼저 서버에 올려서 id · url을 받아요.
+  /// 이렇게 받은 ApprovalFile을 결재 생성 · 수정 body의 'files' 목록에 넣으면 돼요.
+  Future<ApprovalFile> uploadFile(String path, {String? filename}) async {
+    try {
+      final form = FormData.fromMap({
+        'file': await MultipartFile.fromFile(path, filename: filename),
+      });
+      final data = await ApiClient.instance.post('/uploads', body: form);
+      return ApprovalFile.fromJson(_asMap(data));
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
   }
 
   Map<String, dynamic> _asMap(dynamic data) {

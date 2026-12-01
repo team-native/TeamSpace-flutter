@@ -4,6 +4,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/home_models.dart';
 import 'package:teamspace/data/models/my_space_models.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import '../app/router.dart';
 
 class MyPermissionAccessScreen extends StatefulWidget {
@@ -415,9 +416,13 @@ class _MyPermissionAccessScreenState extends State<MyPermissionAccessScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          SizedBox(
+                          Container(
                             width: double.infinity,
                             height: 52,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: AppShadows.card,
+                            ),
                             child: ElevatedButton(
                               // 공식 문의 작성 화면으로 가요 (담당: NativeOps)
                               onPressed: () => context.push(AppRoutes.anonymousInquiry),
@@ -459,13 +464,7 @@ class _MyPermissionAccessScreenState extends State<MyPermissionAccessScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: child,
     );

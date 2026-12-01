@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../app/router.dart';
-import '../shared/widgets/custom_bottom_nav_bar.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/finance_models.dart';
 import 'package:teamspace/data/models/home_models.dart';
 import 'package:teamspace/data/repositories/finance_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/default_profile_avatar.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 
@@ -132,9 +133,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF2F80ED);
+    const primaryBlue = Color(0xFF3182F6);
     const bgColor = Color(0xFFF5F6F8);
-    const textGrey = Color(0xFF8E8E93);
+    const textGrey = Color(0xFF8B95A1);
     const greenColor = Color(0xFF27AE60);
 
     final dashboard = _dashboard;
@@ -251,8 +252,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-
-      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 0),
     );
   }
 
@@ -263,43 +262,48 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Row(
       children: [
-        Image.asset(
-          'assets/images/logo-lockup.png',
+        SvgPicture.asset(
+          'assets/images/logo-lockup.svg',
           height: 26,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) {
-            return const Row(
-              children: [
-                Icon(Icons.waves_rounded, color: Color(0xFFFFD600), size: 22),
-                SizedBox(width: 6),
-                Text(
-                  'Native',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            );
-          },
         ),
         const Spacer(),
+        // 💡 레퍼런스 이미지랑 똑같이: 흰 원(프로필과 같은 32px) 안에
+        // 두꺼운 획의 종 모양(커스텀 페인트)을 진한 남색으로, 빨간 배지는
+        // 오른쪽 위로 크게 겹치도록 그렸어요.
         Stack(
+          clipBehavior: Clip.none,
           children: [
-            IconButton(
-              onPressed: _openNotifications,
-              icon: const Icon(Icons.notifications_none_rounded, size: 26),
+            InkWell(
+              onTap: _openNotifications,
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const _BellIcon(size: 18, color: Color(0xFF1C1F2A)),
+              ),
             ),
             if (unread > 0)
               Positioned(
-                right: 8,
-                top: 8,
+                right: -6,
+                top: -6,
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   constraints:
-                  const BoxConstraints(minWidth: 18, minHeight: 18),
+                  const BoxConstraints(minWidth: 20, minHeight: 20),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFEB5757),
+                    color: Color(0xFFE2574C),
                     shape: BoxShape.circle,
                   ),
                   child: Text(
@@ -307,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -315,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
           ],
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 10),
 
         // 💡 프로필 버튼 클릭 시 [팀원 소개] 및 [팀 게시판] 이동 선택 바텀시트 호출
         InkWell(
@@ -330,43 +334,51 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius:
                     BorderRadius.vertical(top: Radius.circular(24)),
                   ),
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE2E8F0),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                  // 💡 하단 패딩을 24로 고정해두면, 3버튼 내비게이션 바가 있는 기기에서
+                  // 시트 맨 아래 항목이 시스템 바에 가려져요. SafeArea로 기기별 하단
+                  // 안전영역(MediaQuery.padding.bottom)만큼 자동으로 더 띄워줘요.
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE2E8F0),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ListTile(
+                            leading: const Icon(Icons.people_alt_outlined,
+                                color: Color(0xFF3182F6)),
+                            title: const Text('팀원 소개',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () {
+                              Navigator.pop(context);
+                              context.push(AppRoutes.teamMemberList);
+                            },
+                          ),
+                          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                          ListTile(
+                            leading: const Icon(Icons.forum_outlined,
+                                color: Color(0xFF3182F6)),
+                            title: const Text('팀 게시판',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () {
+                              Navigator.pop(context);
+                              context.push(AppRoutes.teamBoard);
+                            },
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      ListTile(
-                        leading: const Icon(Icons.people_alt_outlined,
-                            color: Color(0xFF3182F6)),
-                        title: const Text('팀원 소개',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () {
-                          Navigator.pop(context);
-                          context.push(AppRoutes.teamMemberList);
-                        },
-                      ),
-                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                      ListTile(
-                        leading: const Icon(Icons.forum_outlined,
-                            color: Color(0xFF3182F6)),
-                        title: const Text('팀 게시판',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () {
-                          Navigator.pop(context);
-                          context.push(AppRoutes.teamBoard);
-                        },
-                      ),
-                    ],
+                    ),
                   ),
                 );
               },
@@ -415,20 +427,14 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadows.card,
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFEBF3FF),
+                color: const Color(0xFFF1F6FE),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -487,6 +493,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -500,7 +507,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: 6,
                     height: 6,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2F80ED),
+                      color: Color(0xFF3182F6),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -524,7 +531,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text(
                   summary.period,
                   style:
-                  const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  const TextStyle(fontSize: 12, color: Color(0xFF4E5968)),
                 ),
               ),
             ],
@@ -558,7 +565,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           Text(
             _isAvailableSelected ? '지금 사용할 수 있는 금액' : '모든 풀을 합친 보유금',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF8E8E93)),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF8B95A1)),
           ),
           const SizedBox(height: 4),
           Row(
@@ -568,14 +575,14 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 _money.format(shownAmount),
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: 32,
                   fontWeight: FontWeight.bold,
                   letterSpacing: -0.5,
                 ),
               ),
               const Text(
                 ' 원',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -612,8 +619,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('이번 달 수입',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+                    const Text('이번 달 수금',
+                        style: TextStyle(fontSize: 11, color: Color(0xFF8B95A1))),
                     const SizedBox(height: 4),
                     Text(
                       '+${_money.format(figures.monthlyRevenue)}원',
@@ -634,7 +641,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text('이번 달 지출',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+                          style: TextStyle(fontSize: 11, color: Color(0xFF8B95A1))),
                       const SizedBox(height: 4),
                       Text(
                         '-${_money.format(figures.monthlyExpense)}원',
@@ -653,9 +660,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 16),
 
-          SizedBox(
+          Container(
             width: double.infinity,
             height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: AppShadows.card,
+            ),
             child: ElevatedButton(
               onPressed: () {
                 context.go(AppRoutes.financeDashboard);
@@ -723,8 +734,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildPoolItem(FinanceSummaryPool pool, int index) {
-    const fallbackBg = [Color(0xFFEBF3FF), Color(0xFFF3F0FF), Color(0xFFFFF4E5)];
-    final accent = _hexColor(pool.colorHex) ?? const Color(0xFF2F80ED);
+    const fallbackBg = [Color(0xFFF1F6FE), Color(0xFFF3F0FF), Color(0xFFFFF4E5)];
+    final accent = _hexColor(pool.colorHex) ?? const Color(0xFF3182F6);
     final bg = _hexColor(pool.colorHex)?.withOpacity(0.10) ??
         fallbackBg[index % fallbackBg.length];
 
@@ -744,8 +755,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text(
                   pool.label,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                  const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1F2937),
+                  ),
                 ),
               ),
               Text(
@@ -761,10 +775,10 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 6),
           Text(
             _money.format(pool.amount),
-            style: const TextStyle(
-              fontSize: 12,
+            style: TextStyle(
+              fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: Colors.black,
+              color: accent,
             ),
           ),
         ],
@@ -784,6 +798,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -797,7 +812,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: 6,
                     height: 6,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2F80ED),
+                      color: Color(0xFF3182F6),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -812,14 +827,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => context.go(AppRoutes.financeDashboard),
                 child: const Text(
                   '전체 보기',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF8E8E93)),
+                  style: TextStyle(fontSize: 12, color: Color(0xFF8B95A1)),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           const Text('누적 수주 금액',
-              style: TextStyle(fontSize: 12, color: Color(0xFF8E8E93))),
+              style: TextStyle(fontSize: 12, color: Color(0xFF8B95A1))),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -841,7 +856,7 @@ class _HomeScreenState extends State<HomeScreen> {
             '최근 수주',
             style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF8E8E93),
+                color: Color(0xFF8B95A1),
                 fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
@@ -861,7 +876,7 @@ class _HomeScreenState extends State<HomeScreen> {
             '최근 입금',
             style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF8E8E93),
+                color: Color(0xFF8B95A1),
                 fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
@@ -936,7 +951,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 2),
               Text(detail,
                   style:
-                  const TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+                  const TextStyle(fontSize: 11, color: Color(0xFF8B95A1))),
             ],
           ),
         ),
@@ -964,6 +979,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -977,7 +993,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: 6,
                     height: 6,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2F80ED),
+                      color: Color(0xFF3182F6),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -989,13 +1005,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 6),
                   Text('${projects.length}건',
                       style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF8E8E93))),
+                          fontSize: 12, color: Color(0xFF8B95A1))),
                 ],
               ),
               InkWell(
                 onTap: () => context.push(AppRoutes.projectList),
                 child: const Text('전체 보기',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF8E8E93))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF8B95A1))),
               ),
             ],
           ),
@@ -1060,7 +1076,7 @@ class _HomeScreenState extends State<HomeScreen> {
             value: project.progress / 100,
             backgroundColor: const Color(0xFFF5F6F8),
             valueColor:
-            const AlwaysStoppedAnimation<Color>(Color(0xFF2F80ED)),
+            const AlwaysStoppedAnimation<Color>(Color(0xFF3182F6)),
             minHeight: 6,
           ),
         ),
@@ -1073,12 +1089,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: Color(0xFF8E8E93)),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF8B95A1)),
               ),
             ),
             Text('${project.progress}%',
                 style:
-                const TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+                const TextStyle(fontSize: 11, color: Color(0xFF8B95A1))),
           ],
         ),
       ],
@@ -1096,6 +1112,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1109,7 +1126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: 6,
                     height: 6,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2F80ED),
+                      color: Color(0xFF3182F6),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -1121,13 +1138,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 6),
                   Text('${events.length}건',
                       style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF8E8E93))),
+                          fontSize: 12, color: Color(0xFF8B95A1))),
                 ],
               ),
               InkWell(
                 onTap: () => context.push(AppRoutes.scheduleCalendar),
                 child: const Text('캘린더',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF8E8E93))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF8B95A1))),
               ),
             ],
           ),
@@ -1139,7 +1156,7 @@ class _HomeScreenState extends State<HomeScreen> {
               if (i > 0) const SizedBox(height: 12),
               _buildScheduleItem(
                 shown[i],
-                i == 0 ? const Color(0xFFEBF3FF) : const Color(0xFFFFF4E5),
+                i == 0 ? const Color(0xFFF1F6FE) : const Color(0xFFFFF4E5),
                 i == 0 ? primaryBlue : const Color(0xFFF2994A),
               ),
             ],
@@ -1204,11 +1221,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 2),
                 Text(subtitle,
                     style: const TextStyle(
-                        fontSize: 11, color: Color(0xFF8E8E93))),
+                        fontSize: 11, color: Color(0xFF8B95A1))),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: Color(0xFF8E8E93)),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF8B95A1)),
         ],
       ),
     );
@@ -1246,6 +1263,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1258,9 +1276,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
               InkWell(
-                onTap: () => context.push(AppRoutes.noticeList),
+                onTap: () => context.push(AppRoutes.teamNoticeList),
                 child: const Text('전체 보기 >',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF8E8E93))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF8B95A1))),
               ),
             ],
           ),
@@ -1282,12 +1300,12 @@ class _HomeScreenState extends State<HomeScreen> {
     late final Color tagColor;
     switch (row.category) {
       case '재무':
-        tagBg = const Color(0xFFEBF3FF);
+        tagBg = const Color(0xFFF1F6FE);
         tagColor = primaryBlue;
         break;
       case '규칙':
         tagBg = const Color(0xFFF5F6F8);
-        tagColor = const Color(0xFF6B7280);
+        tagColor = const Color(0xFF4E5968);
         break;
       default:
         tagBg = const Color(0xFFFFF4E5);
@@ -1325,7 +1343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       row.date,
                       style: const TextStyle(
-                          fontSize: 11, color: Color(0xFF8E8E93)),
+                          fontSize: 11, color: Color(0xFF8B95A1)),
                     ),
                   ],
                 ),
@@ -1340,7 +1358,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: Color(0xFF8E8E93)),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF8B95A1)),
         ],
       ),
     );
@@ -1353,7 +1371,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 12, color: Color(0xFF8E8E93)),
+        style: const TextStyle(fontSize: 12, color: Color(0xFF8B95A1)),
       ),
     );
   }
@@ -1407,8 +1425,10 @@ class _AnnounceRow {
 class ChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    // 💡 재무 트래커 디자인이 파란색 선 그래프 → 골드(노란)색 선 그래프로
+    // 바뀌어서 색만 교체했어요. 그래프가 그리는 모양(곡선)은 그대로예요.
     final paint = Paint()
-      ..color = const Color(0xFF2F80ED)
+      ..color = const Color(0xFFFFC542)
       ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke;
 
@@ -1428,8 +1448,8 @@ class ChartPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF2F80ED).withOpacity(0.15),
-          const Color(0xFF2F80ED).withOpacity(0.0),
+          const Color(0xFFFFC542).withOpacity(0.18),
+          const Color(0xFFFFC542).withOpacity(0.0),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
       ..style = PaintingStyle.fill;
@@ -1444,4 +1464,63 @@ class ChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// 홈 상단 알림 종 아이콘 — 레퍼런스 디자인의 두꺼운 획 + 겹친 종 추 모양은
+/// Material 기본 아이콘에 없어서 직접 그렸어요.
+class _BellIcon extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const _BellIcon({required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size(size, size),
+      painter: _BellPainter(color: color),
+    );
+  }
+}
+
+class _BellPainter extends CustomPainter {
+  final Color color;
+  _BellPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.width * 0.13
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final w = size.width;
+    final h = size.height;
+
+    final bell = Path()
+      ..moveTo(w * 0.5, h * 0.02)
+      ..cubicTo(w * 0.38, h * 0.02, w * 0.22, h * 0.10, w * 0.21, h * 0.26)
+      ..lineTo(w * 0.21, h * 0.36)
+      ..cubicTo(w * 0.21, h * 0.46, w * 0.08, h * 0.50, w * 0.03, h * 0.64)
+      ..lineTo(w * 0.97, h * 0.64)
+      ..cubicTo(w * 0.92, h * 0.50, w * 0.79, h * 0.46, w * 0.79, h * 0.36)
+      ..lineTo(w * 0.79, h * 0.26)
+      ..cubicTo(w * 0.78, h * 0.10, w * 0.62, h * 0.02, w * 0.5, h * 0.02)
+      ..close();
+
+    canvas.drawPath(bell, paint);
+
+    final clapper = Path()
+      ..moveTo(w * 0.36, h * 0.82)
+      ..quadraticBezierTo(w * 0.43, h * 0.97, w * 0.5, h * 0.86)
+      ..quadraticBezierTo(w * 0.57, h * 0.97, w * 0.64, h * 0.82);
+
+    canvas.drawPath(clapper, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _BellPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

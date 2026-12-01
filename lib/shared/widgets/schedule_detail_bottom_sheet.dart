@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:teamspace/app/router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/event_models.dart';
 import 'package:teamspace/data/repositories/event_repository.dart';
@@ -7,19 +9,28 @@ import '../../shared/widgets/default_profile_avatar.dart';
 /// 바텀시트를 닫을 때 돌려주는 결과
 /// - updated: 참석 응답을 바꾼 일정
 /// - deleted: 관리자가 일정을 삭제함
+/// - edited: 관리자가 일정 내용을 수정함(날짜·시간·장소·메모 등) → 목록을 다시 불러와야 해요
 class ScheduleSheetResult {
   final EventDetail? updated;
   final bool deleted;
+  final bool edited;
 
-  const ScheduleSheetResult.updated(EventDetail this.updated) : deleted = false;
+  const ScheduleSheetResult.updated(EventDetail this.updated)
+      : deleted = false,
+        edited = false;
   const ScheduleSheetResult.deleted()
       : updated = null,
-        deleted = true;
+        deleted = true,
+        edited = false;
+  const ScheduleSheetResult.edited()
+      : updated = null,
+        deleted = false,
+        edited = true;
 }
 
 /// 일정 상세 모달 바텀시트 호출 함수
 /// 아무것도 안 바꾸고 닫으면 null
-/// [canDelete] 가 true면 (관리자) 아래에 '일정 삭제' 버튼이 보여요
+/// [canDelete] 가 true면 (관리자) 아래에 '수정' · '일정 삭제' 버튼이 보여요
 Future<ScheduleSheetResult?> showScheduleDetailBottomSheet(
     BuildContext context, {
       required EventDetail event,
@@ -82,6 +93,15 @@ class _ScheduleDetailBottomSheetState
         _saving = null;
         _errorMessage = e.message;
       });
+    }
+  }
+
+  /// [수정] → 일정 수정 화면으로 이동, 저장하고 돌아오면 바텀시트를 닫고 목록을 다시 불러와요
+  Future<void> _edit() async {
+    if (_busy) return;
+    final saved = await context.push<bool>(AppRoutes.eventEdit, extra: _event.raw);
+    if (saved == true && mounted) {
+      Navigator.pop(context, const ScheduleSheetResult.edited());
     }
   }
 
@@ -418,35 +438,55 @@ class _ScheduleDetailBottomSheetState
                 ),
               ),
 
-            // 7. 관리자 전용 일정 삭제
+            // 7. 관리자 전용 수정 · 삭제
             if (widget.canDelete) ...[
               const SizedBox(height: 8),
-              Center(
-                child: TextButton.icon(
-                  onPressed: _busy ? null : _delete,
-                  icon: _deleting
-                      ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Color(0xFFEF4444),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton.icon(
+                    onPressed: _busy ? null : _edit,
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: Color(0xFF64748B),
                     ),
-                  )
-                      : const Icon(
-                    Icons.delete_outline_rounded,
-                    size: 18,
-                    color: Color(0xFFEF4444),
-                  ),
-                  label: const Text(
-                    '일정 삭제',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFEF4444),
+                    label: const Text(
+                      '수정',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF64748B),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    onPressed: _busy ? null : _delete,
+                    icon: _deleting
+                        ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFFEF4444),
+                      ),
+                    )
+                        : const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: Color(0xFFEF4444),
+                    ),
+                    label: const Text(
+                      '일정 삭제',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFEF4444),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ],

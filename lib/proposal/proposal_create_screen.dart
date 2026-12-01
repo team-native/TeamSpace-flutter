@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:teamspace/app/departments.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
+import 'package:teamspace/data/repositories/people_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 운영 제안 쓰기
 /// - POST /proposals — category는 화면에 선택 UI가 없어서 '기타'로 고정해서 보내요.
@@ -15,9 +17,10 @@ class ProposalCreateScreen extends StatefulWidget {
 
 class _ProposalCreateScreenState extends State<ProposalCreateScreen> {
   String _selectedDept = 'NativeOps';
-  // 서버가 실제로 받는 부서 13개: 공식 11개(app/departments.dart) + 제안 전용 2개(PM/PO, 전공 리더)
+  // 서버가 실제로 받는 부서 14개: 공식 12개(app/departments.dart, GET /departments) + 제안 전용 2개(PM/PO, 전공 리더)
   // 예전엔 ['NativeOps','PMO','FA','Design']였는데, 'PMO'/'Design'은 서버가 모르는 값이라 422가 났어요.
-  final List<String> _departments = [
+  // 우선 하드코딩 목록으로 바로 보여주고, 서버 목록을 받으면 공식 부서 부분만 교체해요.
+  List<String> _departments = [
     ...Departments.official,
     'PM / PO',
     '전공 리더',
@@ -28,6 +31,22 @@ class _ProposalCreateScreenState extends State<ProposalCreateScreen> {
 
   bool _isAnonymous = true; // false: 실명, true: 익명
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDepartments();
+  }
+
+  Future<void> _loadDepartments() async {
+    try {
+      final depts = await PeopleRepository.instance.getDepartments();
+      if (!mounted || depts.isEmpty) return;
+      setState(() => _departments = [...depts, 'PM / PO', '전공 리더']);
+    } on Object {
+      // 실패하면 기존 하드코딩 목록을 그대로 써요.
+    }
+  }
 
   @override
   void dispose() {
@@ -167,38 +186,44 @@ class _ProposalCreateScreenState extends State<ProposalCreateScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Row(
-                      children: _departments.map((dept) {
-                        final isSelected = _selectedDept == dept;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: InkWell(
-                            onTap: () {
-                              setState(() => _selectedDept = dept);
-                            },
-                            borderRadius: BorderRadius.circular(20),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: isSelected ? primaryBlue : Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: isSelected ? primaryBlue : const Color(0xFFE2E8F0),
+                    // 💡 부서가 13개라 Row에 그냥 나열하면 화면 폭을 넘어서
+                    // "RenderFlex overflowed by N pixels" 경고 줄무늬가 떴어요.
+                    // 가로 스크롤로 감싸서 넘치지 않게 했어요.
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: _departments.map((dept) {
+                          final isSelected = _selectedDept == dept;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: InkWell(
+                              onTap: () {
+                                setState(() => _selectedDept = dept);
+                              },
+                              borderRadius: BorderRadius.circular(20),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? primaryBlue : Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: isSelected ? primaryBlue : const Color(0xFFE2E8F0),
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-                                dept,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  color: isSelected ? Colors.white : textSub,
+                                child: Text(
+                                  dept,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                    color: isSelected ? Colors.white : textSub,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        );
-                      }).toList(),
+                          );
+                        }).toList(),
+                      ),
                     ),
                     const SizedBox(height: 20),
 
@@ -209,13 +234,7 @@ class _ProposalCreateScreenState extends State<ProposalCreateScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.02),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,6 +405,7 @@ class _ProposalCreateScreenState extends State<ProposalCreateScreen> {
                       decoration: BoxDecoration(
                         color: const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,9 +434,13 @@ class _ProposalCreateScreenState extends State<ProposalCreateScreen> {
                     const SizedBox(height: 32),
 
                     // 하단 제출 버튼
-                    SizedBox(
+                    Container(
                       width: double.infinity,
                       height: 52,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
+                      ),
                       child: ElevatedButton(
                         onPressed: _isSubmitting ? null : _submit,
                         style: ElevatedButton.styleFrom(

@@ -4,6 +4,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/auth_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/my_space_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import '../app/router.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -501,9 +502,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 24),
 
                     // 💡 섹션 5: 로그아웃 버튼 (클릭 시 모달 다이얼로그 노출)
-                    SizedBox(
+                    Container(
                       width: double.infinity,
                       height: 52,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
+                      ),
                       child: OutlinedButton(
                         onPressed: () => _showLogoutDialog(context),
                         style: OutlinedButton.styleFrom(
@@ -566,13 +571,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: child,
     );

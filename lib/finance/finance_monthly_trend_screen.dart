@@ -68,10 +68,9 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const cardBorderColor = Color(0x1A000000);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
 
     final summary = _summary;
     final flow = summary?.flow ?? const <FinanceFlowPoint>[];
@@ -98,11 +97,14 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 20,
               ),
             ),
           ),
@@ -136,11 +138,14 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
             children: [
               // [카드 1] 월별 현금 흐름
               Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: cardBorderColor, width: 1),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x05000D1A), blurRadius: 2, offset: Offset(0, 1)),
+                    BoxShadow(color: Color(0x0D000D1A), blurRadius: 10, offset: Offset(0, 4)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,23 +153,23 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
                     const Text(
                       '월별 현금 흐름',
                       style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
                         color: textGrey,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
                       _trendHeadline(flow),
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: textDark,
-                        height: 1.3,
-                        letterSpacing: -0.4,
+                        height: 1.4,
+                        letterSpacing: -0.15,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
 
                     // 범례 (들어온 돈, 나간 돈)
                     Row(
@@ -172,18 +177,18 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
                         Row(
                           children: [
                             Container(
-                              width: 10,
-                              height: 10,
-                              decoration: const BoxDecoration(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
                                 color: primaryBlue,
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(4),
                               ),
                             ),
                             const SizedBox(width: 6),
                             const Text(
                               '들어온 돈',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 11,
                                 color: textGrey,
                               ),
                             ),
@@ -193,18 +198,18 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
                         Row(
                           children: [
                             Container(
-                              width: 10,
-                              height: 10,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE5E7EB),
-                                shape: BoxShape.circle,
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE5E8EB),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                             ),
                             const SizedBox(width: 6),
                             const Text(
                               '나간 돈',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 11,
                                 color: textGrey,
                               ),
                             ),
@@ -212,7 +217,7 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
 
                     // 막대 그래프
                     if (flow.isEmpty)
@@ -249,10 +254,13 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
 
               // [카드 2] 이번 달 현황 상세
               Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF), // 연한 블루 배경
-                  borderRadius: BorderRadius.circular(24),
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF1F6FE),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x0A000000), blurRadius: 6, offset: Offset(0, 2)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,62 +270,63 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
                           ? '${_monthLabel(summary.month)} 현황'
                           : '이번 달 현황',
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: primaryBlue, // 타이틀 블루 컬러
+                        color: primaryBlue,
+                        letterSpacing: -0.06,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           '들어온 돈',
-                          style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                          style: TextStyle(fontSize: 13, color: Color(0xFF4E5968)),
                         ),
                         Text(
                           '${_money.format(summary?.figures.monthlyRevenue ?? 0)}원',
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: primaryBlue,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           '나간 돈',
-                          style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                          style: TextStyle(fontSize: 13, color: Color(0xFF4E5968)),
                         ),
                         Text(
                           '${_money.format(summary?.figures.monthlyExpense ?? 0)}원',
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: textDark,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           '순이익',
-                          style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                          style: TextStyle(fontSize: 13, color: Color(0xFF4E5968)),
                         ),
                         Text(
                           '${(summary?.figures.netProfit ?? 0) >= 0 ? '+' : ''}${_money.format(summary?.figures.netProfit ?? 0)}원',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: (summary?.figures.netProfit ?? 0) >= 0
-                                ? const Color(0xFF27AE60)
+                                ? const Color(0xFF2E9A69)
                                 : const Color(0xFFEB5757),
                           ),
                         ),
@@ -348,38 +357,38 @@ class _FinanceMonthlyTrendScreenState extends State<FinanceMonthlyTrendScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Container(
-              width: 10,
+              width: 8,
               height: 120 * safeIncome,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(5),
-                gradient: const LinearGradient(
+              decoration: const BoxDecoration(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
+                gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFF70B2FF),
-                    Color(0xFF2F80ED),
+                    Color(0xFF9CC3FF),
+                    Color(0xFF3182F6),
                   ],
                 ),
               ),
             ),
             const SizedBox(width: 4),
             Container(
-              width: 10,
+              width: 8,
               height: 120 * safeExpense,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE5E7EB),
-                borderRadius: BorderRadius.circular(5),
+              decoration: const BoxDecoration(
+                color: Color(0xFFE5E8EB),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           label,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: 10,
             fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
-            color: isHighlight ? const Color(0xFF111827) : const Color(0xFF8E8E93),
+            color: isHighlight ? const Color(0xFF191F28) : const Color(0xFF8B95A1),
           ),
         ),
       ],

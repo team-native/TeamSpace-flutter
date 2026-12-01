@@ -6,6 +6,7 @@ import 'package:teamspace/data/models/community_models.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 운영 제안 목록
 /// - GET /proposals 로 한 번에 받아와서, 정렬 · 카테고리 · 상태 필터는 화면에서 직접 적용해요.
@@ -247,9 +248,13 @@ class _ProposalListScreenState extends State<ProposalListScreen> {
             const SizedBox(height: 16),
 
             // + 운영 제안하기 버튼
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 52,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: AppShadows.card,
+              ),
               child: ElevatedButton(
                 onPressed: _openCreate,
                 style: ElevatedButton.styleFrom(
@@ -360,13 +365,7 @@ class _ProposalListScreenState extends State<ProposalListScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color.fromRGBO(0, 0, 0, 0.04),
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
+                  boxShadow: AppShadows.card,
                 ),
                 child: Column(
                   children: ['최신순', '추천순', '댓글순'].map((sortType) {
@@ -450,13 +449,7 @@ class _ProposalListScreenState extends State<ProposalListScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.04),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         children: options.map((option) {
@@ -541,13 +534,7 @@ class _ProposalListScreenState extends State<ProposalListScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

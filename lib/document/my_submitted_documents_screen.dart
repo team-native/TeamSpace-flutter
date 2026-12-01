@@ -6,6 +6,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/approval_models.dart';
 import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class MySubmittedDocumentsScreen extends StatefulWidget {
   const MySubmittedDocumentsScreen({super.key});
@@ -388,7 +389,10 @@ class _MySubmittedDocumentsScreenState
                                   if (doc.status == ApprovalStatus.draft) {
                                     context.push(AppRoutes.draftDocuments);
                                   } else {
-                                    context.push('${AppRoutes.approvalDetail}?id=${doc.id}');
+                                    // 💡 결재 상세 화면은 URL 쿼리(?id=...)가 아니라
+                                    // extra로 넘긴 id만 읽어요. 쿼리로 넘기면 화면이
+                                    // "어떤 결재인지 알 수 없어요"로 떠서 extra로 바꿨어요.
+                                    context.push(AppRoutes.approvalDetail, extra: doc.id);
                                   }
                                 },
                               );
@@ -460,13 +464,7 @@ class _MySubmittedDocumentsScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

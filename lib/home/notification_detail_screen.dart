@@ -9,6 +9,7 @@ import 'package:teamspace/data/models/home_models.dart';
 import 'package:teamspace/data/repositories/event_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class NotificationDetailScreen extends StatefulWidget {
   final int initialFilterIndex;
@@ -232,13 +233,13 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF111827),
+                          color: Color(0xFF191F28),
                         ),
                       ),
                     ),
                     CupertinoSwitch(
                       value: value,
-                      activeColor: const Color(0xFF2F80ED),
+                      activeColor: const Color(0xFF3182F6),
                       onChanged: onChanged,
                     ),
                   ],
@@ -263,7 +264,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE2E8F0),
+                          color: const Color(0xFFE5E8EB),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -274,7 +275,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827),
+                        color: Color(0xFF191F28),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -294,7 +295,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                       child: ElevatedButton(
                         onPressed: () => Navigator.pop(sheetContext, draft),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2F80ED),
+                          backgroundColor: const Color(0xFF3182F6),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -339,10 +340,10 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF4B5563);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
 
     final isRuleFilter = _isRuleFilter;
     final isScheduleFilter = _isScheduleFilter;
@@ -475,7 +476,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                               decoration: BoxDecoration(
                                 color: isSelected ? primaryBlue : Colors.white,
                                 borderRadius: BorderRadius.circular(18),
-                                border: isSelected ? null : Border.all(color: const Color(0xFFE5E7EB)),
+                                border: isSelected ? null : Border.all(color: const Color(0xFFE5E8EB)),
                               ),
                               child: Center(
                                 child: Text(
@@ -562,9 +563,9 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   // ───────────────────────── 목록 뷰 (개인 업무 · 재정 · 규칙 · 공지) ─────────────────────────
 
   List<Widget> _buildListView() {
-    const primaryBlue = Color(0xFF2F80ED);
-    const lightBlueBg = Color(0xFFEBF3FF);
-    const textSub = Color(0xFF4B5563);
+    const primaryBlue = Color(0xFF3182F6);
+    const lightBlueBg = Color(0xFFF1F6FE);
+    const textSub = Color(0xFF4E5968);
 
     final showUnread = _selectedStatusIndex == 0;
     final shown = _items.where((e) => _isUnread(e) == showUnread).toList();
@@ -644,15 +645,19 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
     if (_isRuleFilter) {
       widgets.add(const SizedBox(height: 16));
       widgets.add(
-        SizedBox(
+        Container(
           width: double.infinity,
           height: 52,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: AppShadows.card,
+          ),
           child: ElevatedButton(
             onPressed: () {
               context.push(AppRoutes.notificationSetting);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF3F4F6),
+              backgroundColor: const Color(0xFFF2F4F6),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -663,7 +668,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF374151),
+                color: Color(0xFF4E5968),
               ),
             ),
           ),
@@ -676,12 +681,11 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
 
   /// 개인 업무 · 재정 · 공지 알림 카드 (02-3 시안)
   Widget _buildNotificationCard(NotificationItem item) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const lightBlueBg = Color(0xFFEBF3FF);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF4B5563);
-    const cardBorderColor = Color(0x1A000000);
+    const primaryBlue = Color(0xFF3182F6);
+    const lightBlueBg = Color(0xFFF1F6FE);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
 
     final isUnread = _isUnread(item);
     final action = _actionOf(item);
@@ -698,11 +702,17 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
       borderRadius: BorderRadius.circular(20),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(18),
+        decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: cardBorderColor, width: 1),
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x08000D1A),
+              blurRadius: 16,
+              offset: Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -785,11 +795,11 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   /// 제도 · 규칙 카드 (02-4 시안)
   /// 미확인이면 큰 카드(전후 비교 + 읽음 확인 버튼), 확인했으면 작은 카드
   Widget _buildRuleCard(NotificationItem item) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const lightBlueBg = Color(0xFFEBF3FF);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF4B5563);
+    const primaryBlue = Color(0xFF3182F6);
+    const lightBlueBg = Color(0xFFF1F6FE);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
     const cardBorderColor = Color(0x1A000000);
 
     final isUnread = _isUnread(item);
@@ -803,6 +813,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: cardBorderColor, width: 1),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -887,9 +898,13 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
               ),
             ],
             const SizedBox(height: 16),
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: AppShadows.card,
+              ),
               child: ElevatedButton(
                 onPressed: () => _openItem(item),
                 style: ElevatedButton.styleFrom(
@@ -920,7 +935,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                   _showMessage('중요 규칙 읽음 확인을 남겼어요.');
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF3F4F6),
+                  backgroundColor: const Color(0xFFF2F4F6),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -931,7 +946,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF374151),
+                    color: Color(0xFF4E5968),
                   ),
                 ),
               ),
@@ -951,6 +966,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: cardBorderColor, width: 1),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -968,7 +984,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
+                    color: const Color(0xFFF2F4F6),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
@@ -1012,11 +1028,11 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   // ───────────────────────── Native 일정 뷰 (07-8 시안) ─────────────────────────
 
   List<Widget> _buildScheduleView() {
-    const primaryBlue = Color(0xFF2F80ED);
-    const lightBlueBg = Color(0xFFEBF3FF);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF4B5563);
+    const primaryBlue = Color(0xFF3182F6);
+    const lightBlueBg = Color(0xFFF1F6FE);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
     const cardBorderColor = Color(0x1A000000);
 
     final event = _event;
@@ -1036,6 +1052,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
       color: Colors.white,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: cardBorderColor, width: 1),
+      boxShadow: AppShadows.card,
     );
 
     // 일시: 2026.10.24 (금) 14:00~16:00
@@ -1169,7 +1186,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: event.myRsvp == null ? const Color(0xFFF3F4F6) : const Color(0xFFDCFCE7),
+                  color: event.myRsvp == null ? const Color(0xFFF2F4F6) : const Color(0xFFDCFCE7),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -1339,9 +1356,9 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   }
 
   Widget _buildHistoryRow(EventHistoryEntry entry, {required bool isLatest}) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
 
     final title = [
       entry.label,
@@ -1398,7 +1415,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   // ───────────────────────── 공통 빌더 ─────────────────────────
 
   Widget _buildLink(String label, VoidCallback onTap) {
-    const primaryBlue = Color(0xFF2F80ED);
+    const primaryBlue = Color(0xFF3182F6);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
@@ -1433,7 +1450,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
       style: const TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF111827),
+        color: Color(0xFF191F28),
       ),
     );
   }
@@ -1442,7 +1459,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: const Color(0xFFF2F4F6),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1459,7 +1476,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF4B5563),
+              color: Color(0xFF4E5968),
             ),
           ),
         ],
@@ -1476,7 +1493,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
           width: 80,
           child: Text(
             label,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF8E8E93)),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
           ),
         ),
         Expanded(
@@ -1485,7 +1502,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              color: const Color(0xFF111827),
+              color: const Color(0xFF191F28),
             ),
           ),
         ),
@@ -1503,13 +1520,13 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
             width: 90,
             child: Text(
               time,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF8E8E93)),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF8B95A1)),
             ),
           )
         else
           const Padding(
             padding: EdgeInsets.only(right: 8),
-            child: Text('•', style: TextStyle(fontSize: 13, color: Color(0xFF8E8E93))),
+            child: Text('•', style: TextStyle(fontSize: 13, color: Color(0xFF8B95A1))),
           ),
         Expanded(
           child: Text(
@@ -1517,7 +1534,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF111827),
+              color: Color(0xFF191F28),
             ),
           ),
         ),
@@ -1532,10 +1549,10 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2F80ED) : Colors.white,
+          color: isSelected ? const Color(0xFF3182F6) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFF2F80ED) : const Color(0xFFE5E7EB),
+            color: isSelected ? const Color(0xFF3182F6) : const Color(0xFFE5E8EB),
           ),
         ),
         child: Text(

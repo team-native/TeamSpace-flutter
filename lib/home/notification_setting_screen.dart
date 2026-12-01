@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/core/notification/notification_permission.dart';
 import 'package:teamspace/data/models/notification_settings.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class NotificationSettingScreen extends StatefulWidget {
   const NotificationSettingScreen({super.key});
@@ -58,11 +59,11 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const lightBlueBg = Color(0xFFEBF3FF);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF4B5563);
+    const primaryBlue = Color(0xFF3182F6);
+    const lightBlueBg = Color(0xFFF1F6FE);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -82,25 +83,19 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                         context.go(AppRoutes.home);
                       }
                     },
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(17),
                     child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        border: Border.all(color: const Color(0xFFE5E8EB)),
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
                         color: textDark,
-                        size: 24,
+                        size: 18,
                       ),
                     ),
                   ),
@@ -109,24 +104,23 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                       child: Text(
                         '알림 시작하기',
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: textDark,
-                          letterSpacing: -0.4,
                         ),
                       ),
                     ),
                   ),
                   InkWell(
                     onTap: () {},
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(17),
                     child: const SizedBox(
-                      width: 36,
-                      height: 36,
+                      width: 34,
+                      height: 34,
                       child: Icon(
                         Icons.more_horiz_rounded,
                         color: textGrey,
-                        size: 24,
+                        size: 18,
                       ),
                     ),
                   ),
@@ -145,11 +139,11 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                     alignment: Alignment.centerLeft,
                     child: SizedBox(
                       width: 38,
-                      height: 38,
+                      height: 64,
                       child: const Icon(
                         Icons.notifications_active_outlined,
                         color: primaryBlue,
-                        size: 34,
+                        size: 30,
                       ),
                     ),
                   ),
@@ -160,10 +154,10 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                     '필요한 순간에 알고,\n바로 처리해요.',
                     style: TextStyle(
                       fontSize: 22,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.bold,
                       color: textDark,
-                      height: 1.3,
-                      letterSpacing: -0.5,
+                      height: 1.4,
+                      letterSpacing: -0.44,
                     ),
                   ),
 
@@ -173,8 +167,8 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                     '매번 들어와 확인하지 않아도 괜찮아요.\n알림을 누르면 필요한 업무 화면으로 바로 이동해요.',
                     style: TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF6B7280),
-                      height: 1.45,
+                      color: Color(0xFF4E5968),
+                      height: 1.65,
                     ),
                   ),
 
@@ -186,8 +180,8 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                       borderRadius: BorderRadius.circular(20),
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFFE5EFFF),
-                          Color(0xFFFFFBEB),
+                          Color(0xFFDDEBFF),
+                          Color(0xFFFFF8D7),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -199,15 +193,15 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
+                                color: const Color(0xFFF1F6FE),
+                                borderRadius: BorderRadius.circular(100),
                               ),
                               child: const Text(
                                 '개인 업무',
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: primaryBlue,
                                 ),
@@ -252,6 +246,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
+                      boxShadow: AppShadows.card,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,9 +254,10 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                         const Text(
                           '이런 소식을 알려드려요',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: textDark,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -295,7 +291,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                           subtitle: 'Inspace · Native의 공지',
                         ),
                         const SizedBox(height: 18),
-                        const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                        const Divider(height: 1, color: Color(0xFFE5E8EB)),
                         const SizedBox(height: 14),
                         const Text(
                           '재정 푸시는 수주 · 입금만 보내요. 출금 · 지출은 푸시 대상이 아니에요.',
@@ -315,6 +311,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
+                      boxShadow: AppShadows.card,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,8 +367,8 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                                       shape: BoxShape.circle,
                                       border: !_hideSensitiveContent
                                           ? null
-                                          : Border.all(color: const Color(0xFF9CA3AF), width: 1.2),
-                                      color: !_hideSensitiveContent ? const Color(0xFF4B5563) : Colors.white,
+                                          : Border.all(color: const Color(0xFF8B95A1), width: 1.2),
+                                      color: !_hideSensitiveContent ? const Color(0xFF4E5968) : Colors.white,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
@@ -379,7 +376,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                                     '내용 표시하기',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: !_hideSensitiveContent ? textDark : const Color(0xFF9CA3AF),
+                                      color: !_hideSensitiveContent ? textDark : const Color(0xFF8B95A1),
                                     ),
                                   ),
                                 ],
@@ -398,8 +395,8 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                                       shape: BoxShape.circle,
                                       border: _hideSensitiveContent
                                           ? null
-                                          : Border.all(color: const Color(0xFF9CA3AF), width: 1.2),
-                                      color: _hideSensitiveContent ? const Color(0xFF4B5563) : Colors.white,
+                                          : Border.all(color: const Color(0xFF8B95A1), width: 1.2),
+                                      color: _hideSensitiveContent ? const Color(0xFF4E5968) : Colors.white,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
@@ -407,7 +404,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                                     '민감 내용 숨기기',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: _hideSensitiveContent ? textDark : const Color(0xFF9CA3AF),
+                                      color: _hideSensitiveContent ? textDark : const Color(0xFF8B95A1),
                                     ),
                                   ),
                                 ],
@@ -469,7 +466,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF3F4F6),
+                        backgroundColor: const Color(0xFFF2F4F6),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -480,7 +477,7 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF374151),
+                          color: Color(0xFF4E5968),
                         ),
                       ),
                     ),
@@ -532,9 +529,9 @@ class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
     required String title,
     required String subtitle,
   }) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:teamspace/app/departments.dart';
@@ -5,6 +10,8 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/home_models.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/my_space_repository.dart';
+import 'package:teamspace/data/repositories/people_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../shared/widgets/default_profile_avatar.dart';
 
@@ -18,6 +25,7 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   static const int _bioMax = 60; // 서버 제한
   static const int _interestMax = 5; // 서버 제한
+  static const int _photoMaxBytes = 5 * 1024 * 1024; // 서버 제한 (5MB)
 
   /// 서버 avatarBackground 값 → 화면 색
   static const Map<String, Color> _avatarColors = {
@@ -46,16 +54,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String _avatarBackground = '';
   String _photo = '';
 
+  // 💡 사진 보관함에서 새로 고른 사진의 바이트. 저장 전 미리보기용이에요.
+  // (_photo 에는 이미 서버로 보낼 data:image/...;base64,... 문자열이 들어가 있어요)
+  Uint8List? _localPhotoBytes;
+
   bool _isLoading = true;
   bool _isSaving = false;
   String? _loadError;
   String? _saveError;
+
+  // 부서 선택지: 우선 하드코딩 목록으로 바로 보여주고, 서버 목록을 받으면 교체해요.
+  // (GET /departments 호출이 실패해도 화면은 그대로 동작해요.)
+  List<String> _departmentOptions = Departments.official;
 
   @override
   void initState() {
     super.initState();
     _bioController.addListener(() => setState(() {}));
     _load();
+    _loadDepartments();
+  }
+
+  Future<void> _loadDepartments() async {
+    try {
+      final depts = await PeopleRepository.instance.getDepartments();
+      if (!mounted || depts.isEmpty) return;
+      setState(() => _departmentOptions = depts);
+    } on Object {
+      // 실패하면 기존 하드코딩 목록을 그대로 써요.
+    }
   }
 
   @override
@@ -85,6 +112,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _interests = List<String>.from(me.interests);
         _avatarBackground = me.avatarBackground;
         _photo = me.photo;
+        _localPhotoBytes = null;
         _isLoading = false;
       });
     } on ApiException catch (e) {
@@ -160,7 +188,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
-        _saveError = e.message; // 422: 공식 부서 아님, 관심사 5개 초과 등
+        _saveError = e.message; // 422: 공식 부서 아님, 관심사 5개 초과 등 / 413: 5MB 초과
       });
     }
   }
@@ -260,7 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   child: ListView(
                     shrinkWrap: true,
                     children: [
-                      for (final dept in Departments.official)
+                      for (final dept in _departmentOptions)
                         InkWell(
                           onTap: () {
                             setState(() {
@@ -377,13 +405,84 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+  /// 💡 사진 보관함에서 선택 → 바이트로 읽어서 data URI 로 만들어요.
+  /// (PATCH /me 가 base64 데이터 URI를 받으면 서버가 경량화해서 저장해요)
+  Future<void> _pickPhotoFromGallery(BuildContext sheetContext) async {
+    Navigator.pop(sheetContext);
+
+    PlatformFile? picked;
+    try {
+      picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+      );
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('사진을 선택하지 못했어요.')),
+      );
+      return;
+    }
+    if (picked == null) return; // 사용자가 선택 취소
+
+    final path = picked.path;
+    if (path == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('사진을 선택하지 못했어요.')),
+      );
+      return;
+    }
+
+    Uint8List bytes;
+    try {
+      bytes = await File(path).readAsBytes();
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('사진 파일을 읽지 못했어요.')),
+      );
+      return;
+    }
+
+    if (bytes.length > _photoMaxBytes) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('프로필 사진은 5MB 이하만 등록할 수 있어요.')),
+      );
+      return;
+    }
+
+    final ext = picked.name.split('.').last.toLowerCase();
+    final mime = switch (ext) {
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      'gif' => 'image/gif',
+      _ => 'image/jpeg',
+    };
+
+    setState(() {
+      _localPhotoBytes = bytes;
+      _photo = 'data:$mime;base64,${base64Encode(bytes)}';
+      _saveError = null;
+    });
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('사진을 선택했어요. 저장을 눌러야 반영돼요.'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
   // 💡 07-16 미모티콘 바꾸기 모달 바텀시트
   void _showChangeMemojiBottomSheet(BuildContext context) {
     void notReady(BuildContext sheetContext) {
       Navigator.pop(sheetContext);
       ScaffoldMessenger.of(this.context).showSnackBar(
         const SnackBar(
-          content: Text('사진 올리기는 곧 열려요. 지금은 배경색만 바꿀 수 있어요.'),
+          content: Text('스티커 붙여넣기는 곧 열려요. 지금은 사진 선택 · 배경색을 바꿀 수 있어요.'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -406,6 +505,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
+                    boxShadow: AppShadows.card,
                   ),
                   child: Column(
                     children: [
@@ -431,14 +531,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: 12),
                       const Divider(height: 1, color: Color(0xFFF1F5F9)),
 
-                      // 메뉴 1: 사진 보관함에서 선택 (업로드 준비 중)
+                      // 메뉴 1: 사진 보관함에서 선택
                       _buildBottomSheetActionItem(
                         text: '사진 보관함에서 선택',
-                        onTap: () => notReady(sheetContext),
+                        onTap: () => _pickPhotoFromGallery(sheetContext),
                       ),
                       const Divider(height: 1, color: Color(0xFFF1F5F9)),
 
-                      // 메뉴 2: 미모티콘 스티커 붙여넣기 (업로드 준비 중)
+                      // 메뉴 2: 미모티콘 스티커 붙여넣기 (아직 준비 중)
                       _buildBottomSheetActionItem(
                         text: '미모티콘 스티커 붙여넣기',
                         onTap: () => notReady(sheetContext),
@@ -463,6 +563,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           Navigator.pop(sheetContext);
                           setState(() {
                             _photo = '';
+                            _localPhotoBytes = null;
                             _avatarBackground = 'GRAY';
                           });
                           ScaffoldMessenger.of(this.context).showSnackBar(
@@ -663,6 +764,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: Column(
               children: [
                 Container(
+                  width: 110,
+                  height: 110,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
@@ -677,7 +780,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ),
                     ],
                   ),
-                  child: DefaultProfileAvatar(
+                  // 💡 방금 보관함에서 새로 고른 사진이 있으면(아직 저장 전) 그걸 바로
+                  // 미리보여주고, 없으면 기존 DefaultProfileAvatar(서버 사진 · 기본 이미지)를 보여줘요.
+                  child: _localPhotoBytes != null
+                      ? ClipOval(
+                    child: Image.memory(
+                      _localPhotoBytes!,
+                      width: 110,
+                      height: 110,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                      : DefaultProfileAvatar(
                     size: 110,
                     imageUrl: _photo,
                     backgroundColor: _avatarColors[_avatarBackground] ?? const Color(0xFFEBEBEB),
@@ -850,7 +964,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'iPhone 메시지 앱 > 미모티콘 > 스티커를 길게 눌러 저장한 뒤 업로드하세요.',
+                    '사진은 5MB 이하 jpg · png · webp · gif 파일만 올릴 수 있어요.',
                     style: TextStyle(
                       fontSize: 12,
                       color: Color(0xFF64748B),

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/my_space_models.dart';
 import 'package:teamspace/data/repositories/my_space_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
 
@@ -260,7 +261,10 @@ class _MyActivityScreenState extends State<MyActivityScreen> {
                               crossAxisCount: 2,
                               crossAxisSpacing: 14,
                               mainAxisSpacing: 14,
-                              childAspectRatio: 1.15,
+                              // 💡 1.15였을 때 카드 내부 높이가 0.957px 모자라서
+                              // "BOTTOM OVERFLOWED" 경고가 떴어요. 카드를 살짝 더
+                              // 높게(세로로 여유 있게) 잡아서 해결했어요.
+                              childAspectRatio: 1.0,
                             ),
                             itemBuilder: (context, index) {
                               final item = _summaryItems(_summary!)[index];
@@ -286,6 +290,7 @@ class _MyActivityScreenState extends State<MyActivityScreen> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(20),
+                                boxShadow: AppShadows.card,
                               ),
                               child: const Text(
                                 '아직 남긴 활동이 없어요.',
@@ -297,6 +302,7 @@ class _MyActivityScreenState extends State<MyActivityScreen> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(20),
+                                boxShadow: AppShadows.card,
                               ),
                               child: Column(
                                 children: [
@@ -357,13 +363,7 @@ class _MyActivityScreenState extends State<MyActivityScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.02),
-              blurRadius: 10,
-              offset: Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

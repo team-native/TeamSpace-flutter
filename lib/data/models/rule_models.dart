@@ -1,4 +1,6 @@
-// 규칙·제도 API 응답 모델 (GET /rules, GET /rules/{id})
+// 규칙·제도 API 응답 모델
+// 실제로는 문서함과 같은 "doc" 리소스를 써요 (GET /docs, /docs/{slug}, /docs/{slug}/history).
+// "rule" 리소스는 서버에 조회만 있고 등록/수정 API가 없어서, 규칙 개정 기능은 "doc"(type=RULE) 쪽으로 붙였어요.
 // 서버 payload가 자유 형식이라, 자주 쓰일 법한 키를 방어적으로 꺼내 써요.
 
 String _str(dynamic v) => v?.toString() ?? '';
@@ -8,14 +10,14 @@ List<Map<String, dynamic>> _mapList(dynamic v) => v is List
     : <Map<String, dynamic>>[];
 
 class RuleItem {
-  final String id;
+  final String id; // = doc의 slug
   final String title;
   final String category;
-  final String department;
+  final String department; // = doc의 owner
   final String version;
-  final String content;
+  final String content; // = doc의 copy
   final String effectiveDate;
-  final String revisedDate;
+  final String revisedDate; // = doc의 date(마지막 등록/개정 시각)
   final Map<String, dynamic> raw;
 
   const RuleItem({
@@ -40,20 +42,18 @@ class RuleItem {
     }
 
     return RuleItem(
-      id: _str(json['id']),
+      id: pick(['slug', 'id']),
       title: pick(['title', 'name']),
       category: pick(['category']),
-      department: pick(['department', 'dept', 'owner']),
+      department: pick(['owner', 'department', 'dept']),
       version: pick(['version']),
-      content: pick(['content', 'copy', 'body', 'description']),
-      effectiveDate: pick(['effective', 'effectiveDate']),
-      revisedDate: pick(['revised', 'revisedDate', 'updatedAt']),
+      content: pick(['copy', 'content', 'body', 'description']),
+      effectiveDate: pick(['effective', 'effectiveAt', 'effectiveDate']),
+      // 'revised'는 불리언 플래그(개정 여부)라서 날짜로 쓰면 안 돼요 — 'date'(마지막 등록/개정 시각)를 써요.
+      revisedDate: pick(['date', 'updatedAt']),
       raw: json,
     );
   }
-
-  /// 서버가 내려준 변경 내역 ({version, date, title, author}) — 없으면 빈 목록
-  List<Map<String, dynamic>> get history => _mapList(raw['history'] ?? raw['revisions']);
 
   bool get isUpcoming {
     final d = DateTime.tryParse(effectiveDate);
@@ -81,9 +81,35 @@ class RuleListResult {
 
   const RuleListResult({required this.items, required this.totalCount, required this.categories});
 
-  factory RuleListResult.fromJson(Map<String, dynamic> json) => RuleListResult(
-    items: _mapList(json['list']).map(RuleItem.fromJson).toList(),
-    totalCount: int.tryParse('${json['totalCount'] ?? 0}') ?? 0,
-    categories: (json['categories'] as List? ?? []).map((e) => e.toString()).toList(),
+  /// GET /docs 는 "list"가 아니라 "items"로 내려주고, categories 집계도 안 해줘서 여기서 직접 뽑아요.
+  factory RuleListResult.fromJson(Map<String, dynamic> json) {
+    final items = _mapList(json['items']).map(RuleItem.fromJson).toList();
+    final categories = {
+      for (final item in items)
+        if (item.category.isNotEmpty) item.category,
+    }.toList()
+      ..sort();
+    return RuleListResult(
+      items: items,
+      totalCount: items.length,
+      categories: categories,
+    );
+  }
+}
+
+/// GET /docs/{slug}/history 한 줄 — {ver, date, who, note}
+class RuleRevisionEntry {
+  final String ver;
+  final String date;
+  final String who;
+  final String note;
+
+  const RuleRevisionEntry({required this.ver, required this.date, required this.who, required this.note});
+
+  factory RuleRevisionEntry.fromJson(Map<String, dynamic> json) => RuleRevisionEntry(
+    ver: _str(json['ver'] ?? json['version']),
+    date: _str(json['date']),
+    who: _str(json['who']),
+    note: _str(json['note']),
   );
 }

@@ -121,6 +121,9 @@ class ApprovalFile {
     if (size >= 1024 * 1024) return '${(size / (1024 * 1024)).toStringAsFixed(1)}MB';
     return '${(size / 1024).ceil()}KB';
   }
+
+  /// 결재 생성 · 수정 요청 body 에 그대로 넣을 수 있는 형태
+  Map<String, dynamic> toJson() => {'id': id, 'url': url, 'filename': filename, 'size': size};
 }
 
 class ApprovalComment {

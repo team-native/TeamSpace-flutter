@@ -49,11 +49,21 @@ class NativeTeamSpaceApp extends StatelessWidget {
               child: ClipRect(
                 // 💡 키보드가 켜져 있을 때 빈 곳을 탭하면 키보드가 내려가도록 전역 처리
                 // (FocusScope.of(context) 대신 FocusManager.instance를 직접 써서
-                //  BuildContext에 대한 InheritedWidget 구독을 만들지 않아요 —
-                //  이게 다이얼로그를 닫는 탭과 겹칠 때 생기던 크래시의 원인이었어요)
+                //  BuildContext에 대한 InheritedWidget 구독을 만들지 않아요)
+                //
+                // 💡 다이얼로그의 어두운 바깥 영역(barrier)을 탭해서 닫을 때도 이 탭이
+                // 같이 울려요. 다이얼로그 쪽은 '포커스 해제 → pop' 순서로 같은 프레임에
+                // 정리하는데, 이 전역 unfocus까지 그 순간에 끼어들면
+                // '_dependents.isEmpty' 단언 크래시가 났어요.
+                // 그래서 이 unfocus를 한 틱 뒤로 미뤄서, 다이얼로그 쪽 pop/dispose가
+                // 먼저 끝난 다음에 실행되게 해요.
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  onTap: () {
+                    final focus = FocusManager.instance.primaryFocus;
+                    if (focus == null) return;
+                    Future.microtask(() => focus.unfocus());
+                  },
                   child: child,
                 ),
               ),

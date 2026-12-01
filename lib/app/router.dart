@@ -79,6 +79,10 @@ import 'package:teamspace/finance/finance_monthly_trend_screen.dart';
 import 'package:teamspace/finance/finance_composition_screen.dart';
 import 'package:teamspace/finance/finance_no_permission_screen.dart';
 import 'package:teamspace/finance/finance_project_amounts_screen.dart';
+import 'package:teamspace/finance/finance_receipt_form_screen.dart';
+import 'package:teamspace/finance/finance_contract_form_screen.dart';
+import 'package:teamspace/finance/finance_settings_form_screen.dart';
+import 'package:teamspace/data/models/finance_models.dart';
 
 // [05. Approval]
 import 'package:teamspace/approval/approval_list_screen.dart';
@@ -107,6 +111,13 @@ import 'package:teamspace/admin/bank_import_list_screen.dart';
 import 'package:teamspace/admin/project_create_screen.dart';
 import 'package:teamspace/admin/project_openings_screen.dart';
 import 'package:teamspace/admin/event_edit_screen.dart';
+import 'package:teamspace/admin/rule_revise_screen.dart';
+import 'package:teamspace/data/models/rule_models.dart';
+
+// 💡 바텀 탭 5개(홈/재무/결재/문서함/내공간)를 하나의 shell로 묶어서
+// 탭 전환 시 네비게이션 바가 화면과 같이 슬라이드되는 문제를 해결해요.
+import 'package:teamspace/shared/widgets/custom_bottom_nav_bar.dart';
+
 
 bool hasFinancePermission = true;
 
@@ -141,6 +152,9 @@ abstract class AppRoutes {
   static const String permissionInfo = '/finance/permission-info';
   static const String financeNoPermission = '/finance/no-permission';
   static const String projectAmounts = '/finance/project-amounts';
+  static const String financeReceiptForm = '/finance/receipts/form';
+  static const String financeContractForm = '/finance/contracts/form';
+  static const String financeSettingsForm = '/finance/settings/form';
 
   // 05. Approval
   static const String approvalList = '/approval';
@@ -225,6 +239,7 @@ abstract class AppRoutes {
   static const String projectCreate = '/admin/projects/new';
   static const String projectOpenings = '/admin/projects/openings';
   static const String eventEdit = '/admin/events/edit';
+  static const String ruleRevise = '/admin/rules/revise';   // ← 신규
 }
 
 class PlaceholderScreen extends StatelessWidget {
@@ -251,7 +266,7 @@ class PlaceholderScreen extends StatelessWidget {
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.signupRequests,
+  initialLocation: AppRoutes.login,
   routes: <RouteBase>[
     GoRoute(
       path: AppRoutes.login,
@@ -276,10 +291,88 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
-    GoRoute(
-      path: AppRoutes.home,
-      builder: (context, state) => const HomeScreen(),
+
+    // 💡 홈 / 재무 / 결재 / 문서함 / 내 공간 — 바텀 탭 5개를 StatefulShellRoute로 묶었어요.
+    // 이렇게 하면 CustomBottomNavBar가 탭 전환할 때마다 다시 만들어지지 않고 한 번만
+    // 만들어져서 고정된 자리에 그대로 있고, 화면 전환 애니메이션도 안 타요.
+    // (각 탭 안에서 상세 화면으로 들어가는 건 지금처럼 그대로 최상위 GoRoute라서
+    // 전환 애니메이션이 그대로 남아요 — 디자인/동작 변경 없어요.)
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        return Scaffold(
+          // 💡 탭이 바뀔 때 콘텐츠가 옆으로 슬라이드되는 느낌을 줘요.
+          // bottomNavigationBar는 이 애니메이션 바깥(Scaffold 레벨)에 있어서
+          // 절대 같이 움직이지 않아요.
+          body: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (child, animation) => SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.08, 0),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+              child: FadeTransition(
+                opacity: animation,
+                child: child,
+              ),
+            ),
+            child: KeyedSubtree(
+              key: ValueKey<int>(navigationShell.currentIndex),
+              child: navigationShell,
+            ),
+          ),
+          bottomNavigationBar: CustomBottomNavBar(
+            currentIndex: navigationShell.currentIndex,
+            onTap: navigationShell.goBranch,
+          ),
+        );
+      },
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (context, state) => const HomeScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.financeDashboard,
+              builder: (context, state) => const FinanceDashboardScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.approvalList,
+              builder: (context, state) {
+                final initialIndex = state.extra as int? ?? 0;
+                return ApprovalListScreen(initialIndex: initialIndex);
+              },
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.documentList,
+              builder: (context, state) => const DocumentLibraryScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.workspace,
+              builder: (context, state) => const MySpaceScreen(),
+            ),
+          ],
+        ),
+      ],
     ),
+
     GoRoute(
       path: AppRoutes.notificationList,
       builder: (context, state) => const NotificationListScreen(),
@@ -329,10 +422,6 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const PlaceholderScreen(title: '조직도'),
     ),
     GoRoute(
-      path: AppRoutes.financeDashboard,
-      builder: (context, state) => const FinanceDashboardScreen(),
-    ),
-    GoRoute(
       path: AppRoutes.orderDetail,
       builder: (context, state) => const FinanceOrderDetailScreen(),
     ),
@@ -361,6 +450,27 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const FinanceNoPermissionScreen(),
     ),
     GoRoute(
+      path: AppRoutes.financeReceiptForm,
+      builder: (context, state) {
+        final extra = state.extra;
+        return FinanceReceiptFormScreen(receipt: extra is FinanceReceipt ? extra : null);
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.financeContractForm,
+      builder: (context, state) {
+        final extra = state.extra;
+        return FinanceContractFormScreen(
+          contract: extra is FinanceContract ? extra : null,
+          initialProject: extra is String ? extra : null,
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.financeSettingsForm,
+      builder: (context, state) => const FinanceSettingsFormScreen(),
+    ),
+    GoRoute(
       path: AppRoutes.projectAmounts,
       builder: (context, state) => const FinanceProjectAmountsScreen(),
       redirect: (context, state) {
@@ -368,13 +478,6 @@ final GoRouter appRouter = GoRouter(
           return AppRoutes.financeNoPermission;
         }
         return null;
-      },
-    ),
-    GoRoute(
-      path: AppRoutes.approvalList,
-      builder: (context, state) {
-        final initialIndex = state.extra as int? ?? 0;
-        return ApprovalListScreen(initialIndex: initialIndex);
       },
     ),
     GoRoute(
@@ -398,10 +501,6 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const PlaceholderScreen(title: '인력 지원 요청'),
     ),
     GoRoute(
-      path: AppRoutes.documentList,
-      builder: (context, state) => const DocumentLibraryScreen(),
-    ),
-    GoRoute(
       path: AppRoutes.documentSearch,
       builder: (context, state) => const DocumentSearchScreen(),
     ),
@@ -416,10 +515,6 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.draftDocuments,
       builder: (context, state) => const DraftDocumentsScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.workspace,
-      builder: (context, state) => const MySpaceScreen(),
     ),
     GoRoute(
       path: AppRoutes.mySpaceDetail,
@@ -549,14 +644,17 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const TeamNoticeCreateScreen(),
     ),
     GoRoute(
+      // 💡 teamNoticeList와 같은 화면이에요. canEdit은 화면이 내부에서
+      // HomeRepository.getMe()로 실제 권한을 다시 확인해서 덮어써요.
       path: AppRoutes.noticeList,
-      builder: (context, state) => const PlaceholderScreen(title: '공지사항 목록'),
+      builder: (context, state) => const TeamNoticeListScreen(),
     ),
 
     // 11 & 12. Inquiry & Proposal Routes
     GoRoute(
+      // 💡 InquiryCreateScreen은 기본값이 '익명'인 실명/익명 토글을 이미 갖고 있어요.
       path: AppRoutes.anonymousInquiry,
-      builder: (context, state) => const PlaceholderScreen(title: '익명 문의 작성'),
+      builder: (context, state) => const InquiryCreateScreen(),
     ),
     GoRoute(
       path: AppRoutes.myInquiryList,
@@ -661,5 +759,59 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.eventEdit,
       builder: (context, state) => EventEditScreen(event: state.extra as Map<String, dynamic>),
     ),
+    GoRoute(
+      path: AppRoutes.ruleRevise,
+      builder: (context, state) {
+        final rule = state.extra;
+        return RuleReviseScreen(rule: rule is RuleItem ? rule : null);
+      },
+    ),
   ],
 );
+
+/// 💡 바텀 탭 전환 애니메이션 — 탭 인덱스가 커지는 방향(홈→내공간)일 땐
+/// 왼쪽에서 오른쪽으로, 작아지는 방향(내공간→홈)일 땐 오른쪽에서 왼쪽으로
+/// 슬라이드돼요. bottomNavigationBar는 이 위젯 밖에 있어서 영향 안 받아요.
+class _AnimatedTabSwitcher extends StatefulWidget {
+  final int currentIndex;
+  final Widget child;
+
+  const _AnimatedTabSwitcher({
+    required this.currentIndex,
+    required this.child,
+  });
+
+  @override
+  State<_AnimatedTabSwitcher> createState() => _AnimatedTabSwitcherState();
+}
+
+class _AnimatedTabSwitcherState extends State<_AnimatedTabSwitcher> {
+  bool _movingForward = true; // 인덱스가 커지는 방향(왼→오)인지
+
+  @override
+  void didUpdateWidget(covariant _AnimatedTabSwitcher oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      _movingForward = widget.currentIndex > oldWidget.currentIndex;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final beginOffset =
+    _movingForward ? const Offset(-0.08, 0) : const Offset(0.08, 0);
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      transitionBuilder: (child, animation) => SlideTransition(
+        position: Tween<Offset>(begin: beginOffset, end: Offset.zero)
+            .animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: KeyedSubtree(
+        key: ValueKey<int>(widget.currentIndex),
+        child: widget.child,
+      ),
+    );
+  }
+}

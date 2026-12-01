@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 신고 관리 (Admin)
 /// - GET /admin/reports?status=PENDING  → 대기 중
@@ -255,7 +256,7 @@ class _ReportListScreenState extends State<ReportListScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -328,7 +329,7 @@ class _ReportListScreenState extends State<ReportListScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
       child: Row(
         children: [
           Expanded(

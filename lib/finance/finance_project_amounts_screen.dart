@@ -18,11 +18,10 @@ class FinanceProjectAmountsScreen extends StatefulWidget {
 class _FinanceProjectAmountsScreenState
     extends State<FinanceProjectAmountsScreen> {
   static const Color _bgColor = Color(0xFFF6F7F9);
-  static const Color _primaryBlue = Color(0xFF2F80ED);
-  static const Color _textDark = Color(0xFF111827);
-  static const Color _textGrey = Color(0xFF6B7280);
-  static const Color _greenColor = Color(0xFF16A34A);
-  static const Color _cardBorderColor = Color(0x1A000000);
+  static const Color _primaryBlue = Color(0xFF3182F6);
+  static const Color _textDark = Color(0xFF191F28);
+  static const Color _textGrey = Color(0xFF4E5968);
+  static const Color _greenColor = Color(0xFF2E9A69);
 
   static const int _pageSize = 10;
 
@@ -153,16 +152,19 @@ class _FinanceProjectAmountsScreenState
               }
             },
             child: Container(
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: _textDark,
-                size: 24,
+                size: 18,
               ),
             ),
           ),
@@ -250,11 +252,13 @@ class _FinanceProjectAmountsScreenState
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(18),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: _cardBorderColor, width: 1),
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+        boxShadow: [
+          BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,8 +279,8 @@ class _FinanceProjectAmountsScreenState
               Text(
                 _number(totalOrder),
                 style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
                   color: _textDark,
                   letterSpacing: -0.5,
                 ),
@@ -285,7 +289,7 @@ class _FinanceProjectAmountsScreenState
               const Text(
                 '원',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: _textDark,
                 ),
@@ -303,7 +307,7 @@ class _FinanceProjectAmountsScreenState
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 8,
-              backgroundColor: const Color(0xFFF3F4F6),
+              backgroundColor: const Color(0xFFF2F4F6),
               valueColor: const AlwaysStoppedAnimation<Color>(_greenColor),
             ),
           ),
@@ -366,7 +370,7 @@ class _FinanceProjectAmountsScreenState
           borderRadius: BorderRadius.circular(24),
           border: isSelected
               ? null
-              : Border.all(color: const Color(0xFFE5E7EB), width: 1),
+              : Border.all(color: const Color(0xFFE5E8EB), width: 1),
         ),
         child: Text(
           label,
@@ -408,14 +412,16 @@ class _FinanceProjectAmountsScreenState
     return Container(
       width: double.infinity,
       height: 52,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _cardBorderColor, width: 1),
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+        boxShadow: [
+          BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+        ],
       ),
       child: InkWell(
         onTap: _isLoadingMore ? null : _loadMore,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: _isLoadingMore
@@ -456,11 +462,13 @@ class _FinanceProjectAmountsScreenState
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(18),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _cardBorderColor, width: 1),
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+        boxShadow: [
+          BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,8 +492,8 @@ class _FinanceProjectAmountsScreenState
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: project.isCompleted
-                      ? const Color(0xFFE6F4EA)
-                      : const Color(0xFFEFF6FF),
+                      ? const Color(0xFFF2F2F1)
+                      : const Color(0xFFF1F6FE),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -551,7 +559,7 @@ class _FinanceProjectAmountsScreenState
             child: LinearProgressIndicator(
               value: project.collectedRatio,
               minHeight: 6,
-              backgroundColor: const Color(0xFFF3F4F6),
+              backgroundColor: const Color(0xFFF2F4F6),
               valueColor: AlwaysStoppedAnimation<Color>(activeColor),
             ),
           ),

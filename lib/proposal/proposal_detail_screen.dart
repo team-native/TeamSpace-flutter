@@ -6,6 +6,7 @@ import 'package:teamspace/data/models/community_models.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/shared/widgets/default_profile_avatar.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 운영 제안 상세
 /// - GET /proposals/{id}, POST /proposals/{id}/recommend, POST /proposals/{id}/comments
@@ -305,13 +306,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,9 +366,13 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                 const SizedBox(height: 16),
 
                 // 추천 버튼
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isTogglingRecommend ? null : _toggleRecommend,
                     style: ElevatedButton.styleFrom(
@@ -447,6 +446,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFEFF6FF),
               borderRadius: BorderRadius.circular(24),
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,13 +509,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,13 +583,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,6 +601,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
+                    boxShadow: AppShadows.card,
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   child: TextField(
@@ -629,9 +618,13 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 48,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isSendingComment ? null : _addComment,
                     style: ElevatedButton.styleFrom(

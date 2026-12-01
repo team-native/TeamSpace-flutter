@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 운영 제안 처리 (Admin)
 /// - GET /admin/proposals        → 전체 받아서 상태별로 화면에서 나눠요
@@ -171,7 +172,7 @@ class _AdminProposalListScreenState extends State<AdminProposalListScreen> {
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

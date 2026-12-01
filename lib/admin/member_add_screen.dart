@@ -5,6 +5,8 @@ import 'package:teamspace/app/departments.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
+import 'package:teamspace/data/repositories/people_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 멤버 추가 (Admin)
 /// - POST /admin/users {name, email, dept, roles}  → roles는 정확히 1개, FA 불가
@@ -22,6 +24,26 @@ class _MemberAddScreenState extends State<MemberAddScreen> {
   String? _dept; // null = 미지정
   String _role = 'Member';
   bool _isWorking = false;
+
+  // 부서 선택지: 우선 하드코딩 목록으로 바로 보여주고, 서버 목록을 받으면 교체해요.
+  // (GET /departments 호출이 실패해도 화면은 그대로 동작해요.)
+  List<String> _departmentOptions = Departments.official;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDepartments();
+  }
+
+  Future<void> _loadDepartments() async {
+    try {
+      final depts = await PeopleRepository.instance.getDepartments();
+      if (!mounted || depts.isEmpty) return;
+      setState(() => _departmentOptions = depts);
+    } on Object {
+      // 실패하면 기존 하드코딩 목록을 그대로 써요.
+    }
+  }
 
   @override
   void dispose() {
@@ -194,15 +216,15 @@ class _MemberAddScreenState extends State<MemberAddScreen> {
             Container(
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.card),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String?>(
                   isExpanded: true,
-                  value: _dept,
+                  value: _departmentOptions.contains(_dept) ? _dept : null,
                   hint: const Text('미지정', style: TextStyle(fontSize: 14, color: Color(0xFF9CA3AF))),
                   items: [
                     const DropdownMenuItem<String?>(value: null, child: Text('미지정')),
-                    ...Departments.official.map((d) => DropdownMenuItem<String?>(value: d, child: Text(d))),
+                    ..._departmentOptions.map((d) => DropdownMenuItem<String?>(value: d, child: Text(d))),
                   ],
                   onChanged: (v) => setState(() => _dept = v),
                 ),
@@ -215,7 +237,7 @@ class _MemberAddScreenState extends State<MemberAddScreen> {
             Container(
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.card),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   isExpanded: true,
@@ -231,9 +253,13 @@ class _MemberAddScreenState extends State<MemberAddScreen> {
             ),
             const SizedBox(height: 32),
 
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 52,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: AppShadows.card,
+              ),
               child: ElevatedButton(
                 onPressed: _isWorking ? null : _submit,
                 style: ElevatedButton.styleFrom(

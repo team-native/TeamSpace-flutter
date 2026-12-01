@@ -7,6 +7,7 @@ import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 문의 받은함 (관리자 · 담당 부서)
 /// - GET /admin/inquiries  (Admin은 전체, 담당 부서 직원은 자기 부서만 — 아니면 403)
@@ -254,6 +255,7 @@ class _InquiryAdminReceivedScreenState extends State<InquiryAdminReceivedScreen>
               decoration: BoxDecoration(
                 color: const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(20),
+                boxShadow: AppShadows.card,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,6 +290,7 @@ class _InquiryAdminReceivedScreenState extends State<InquiryAdminReceivedScreen>
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: AppShadows.card,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
               child: TextField(
@@ -403,13 +406,7 @@ class _InquiryAdminReceivedScreenState extends State<InquiryAdminReceivedScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,13 +504,7 @@ class _InquiryAdminReceivedScreenState extends State<InquiryAdminReceivedScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

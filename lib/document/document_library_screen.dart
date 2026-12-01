@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../shared/widgets/custom_bottom_nav_bar.dart';
 import '../app/router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/document_models.dart';
 import 'package:teamspace/data/repositories/document_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 
 class DocumentLibraryScreen extends StatefulWidget {
@@ -16,7 +16,6 @@ class DocumentLibraryScreen extends StatefulWidget {
 
 class _DocumentLibraryScreenState extends State<DocumentLibraryScreen> {
   int _selectedCategoryIndex = 0;
-  int _selectedBottomNavIndex = 3; // 문서함 탭 (인덱스 3)
 
   static const _categoryTypes = [null, 'RULE', 'FINANCE', 'TEMPLATE'];
   static const _categoryTitles = ['전체', '운영 규칙', '재무', '템플릿'];
@@ -147,6 +146,7 @@ class _DocumentLibraryScreenState extends State<DocumentLibraryScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
+                      boxShadow: AppShadows.card,
                     ),
                     child: const Row(
                       children: [
@@ -189,6 +189,7 @@ class _DocumentLibraryScreenState extends State<DocumentLibraryScreen> {
                             color: isSelected ? primaryBlue : Colors.transparent,
                             width: 1.5,
                           ),
+                          boxShadow: AppShadows.card,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,6 +328,7 @@ class _DocumentLibraryScreenState extends State<DocumentLibraryScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
+                        boxShadow: AppShadows.card,
                       ),
                       child: ListView.separated(
                         shrinkWrap: true,
@@ -416,25 +418,6 @@ class _DocumentLibraryScreenState extends State<DocumentLibraryScreen> {
             ),
           ),
         ),
-      ),
-
-      // 7. 하단 네비게이션 바
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: _selectedBottomNavIndex,
-        onTap: (index) {
-          if (_selectedBottomNavIndex == index) return;
-          setState(() => _selectedBottomNavIndex = index);
-
-          final route = switch (index) {
-            0 => AppRoutes.home,
-            1 => AppRoutes.financeDashboard,
-            2 => AppRoutes.approvalList,
-            3 => AppRoutes.documentList,
-            4 => AppRoutes.workspace,
-            _ => AppRoutes.home,
-          };
-          context.go(route);
-        },
       ),
     );
   }

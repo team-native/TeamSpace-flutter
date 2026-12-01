@@ -7,6 +7,7 @@ import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/people_repository.dart';
 import 'package:teamspace/shared/widgets/default_profile_avatar.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 팀원 상세 화면.
 /// - memberData에 id가 있으면 GET /people/{id} 로 상세를 불러와요.
@@ -28,10 +29,10 @@ class TeamMemberDetailScreen extends StatefulWidget {
 }
 
 class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
-  static const Color _bgColor = Color(0xFFF8FAFC);
+  static const Color _bgColor = Color(0xFFF6F7F9);
   static const Color _primaryBlue = Color(0xFF3182F6);
-  static const Color _textDark = Color(0xFF111827);
-  static const Color _textSub = Color(0xFF64748B);
+  static const Color _textDark = Color(0xFF191F28);
+  static const Color _textSub = Color(0xFF8B95A1);
 
   /// 서버 avatarBackground 값 → 화면 색 (edit_profile_screen.dart와 같아요)
   static const Map<String, Color> _avatarColors = {
@@ -150,20 +151,14 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(17),
       child: Container(
-        width: 36,
-        height: 36,
-        decoration: const BoxDecoration(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.04),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: const Color(0xFFE5E8EB)),
         ),
         child: Icon(icon, color: _textDark, size: iconSize),
       ),
@@ -176,14 +171,8 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: child,
     );
@@ -195,9 +184,10 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
       child: Text(
         title,
         style: const TextStyle(
-          fontSize: 16,
+          fontSize: 17,
           fontWeight: FontWeight.bold,
           color: _textDark,
+          letterSpacing: -0.255,
         ),
       ),
     );
@@ -206,7 +196,7 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
   Widget _buildDivider({double vertical = 12}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: vertical),
-      child: const Divider(height: 1, color: Color(0xFFF1F5F9)),
+      child: const Divider(height: 1, color: Color(0xFFE5E8EB)),
     );
   }
 
@@ -214,7 +204,7 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, color: _textSub)),
+        Text(label, style: const TextStyle(fontSize: 14, color: _textSub)),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
@@ -222,7 +212,7 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
             textAlign: TextAlign.end,
             softWrap: true,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
               color: isEmail ? _primaryBlue : _textDark,
             ),
@@ -265,7 +255,7 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
                 children: [
                   _buildCircleButton(
                     icon: Icons.chevron_left_rounded,
-                    iconSize: 24,
+                    iconSize: 16,
                     onTap: () => context.pop(),
                   ),
                 ],
@@ -300,12 +290,19 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
     return Column(
       children: [
         Container(
+          padding: const EdgeInsets.all(5),
           decoration: const BoxDecoration(
+            color: Colors.white,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.06),
-                blurRadius: 12,
+                color: Color(0x0D000D1A),
+                blurRadius: 6,
+                offset: Offset(0, 1),
+              ),
+              BoxShadow(
+                color: Color(0x213182F6),
+                blurRadius: 20,
                 offset: Offset(0, 4),
               ),
             ],
@@ -322,9 +319,10 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
           _name,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
             color: _textDark,
+            letterSpacing: -0.48,
           ),
         ),
         const SizedBox(height: 10),
@@ -336,13 +334,13 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
             if (_role.isNotEmpty)
               _buildChip(
                 _role,
-                bg: const Color(0xFFEFF6FF),
+                bg: const Color(0xFFEEF4FF),
                 fg: _primaryBlue,
               ),
             if (_department.isNotEmpty)
               _buildChip(
                 _department,
-                bg: const Color(0xFFF1F5F9),
+                bg: const Color(0xFFF2F4F6),
                 fg: _textSub,
               ),
           ],
@@ -355,8 +353,18 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
     return Row(
       children: [
         Expanded(
-          child: SizedBox(
+          child: Container(
             height: 48,
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x403182F6),
+                  blurRadius: 8,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
             child: ElevatedButton.icon(
               onPressed: () {
                 if (_email.isEmpty) {
@@ -390,8 +398,23 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: SizedBox(
+          child: Container(
             height: 48,
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x0F000D1A),
+                  blurRadius: 8,
+                  offset: Offset(0, 4),
+                ),
+                BoxShadow(
+                  color: Color(0x08000D1A),
+                  blurRadius: 2,
+                  offset: Offset(0, 1),
+                ),
+              ],
+            ),
             child: ElevatedButton.icon(
               onPressed: () => _showSnack('메시지 기능은 추후 연결 예정입니다.'),
               icon: const Icon(
@@ -478,17 +501,17 @@ class _TeamMemberDetailScreenState extends State<TeamMemberDetailScreen> {
                   Row(
                     children: [
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 38,
+                        height: 38,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(14),
+                          color: const Color(0xFFEEF4FF),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
                           child: Text(
                             initial,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: _primaryBlue,
                             ),

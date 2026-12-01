@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../app/router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class PostCreateScreen extends StatefulWidget {
   const PostCreateScreen({super.key});
@@ -242,16 +243,10 @@ class _PostCreateScreenState extends State<PostCreateScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.close_rounded,
@@ -458,13 +453,7 @@ class _PostCreateScreenState extends State<PostCreateScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.02),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,13 +543,7 @@ class _PostCreateScreenState extends State<PostCreateScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.02),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -683,9 +666,13 @@ class _PostCreateScreenState extends State<PostCreateScreen> {
                     const SizedBox(height: 32),
 
                     // --- [섹션 6] 하단 게시 버튼 ---
-                    SizedBox(
+                    Container(
                       width: double.infinity,
                       height: 52,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
+                      ),
                       child: ElevatedButton(
                         onPressed: _isSubmitting ? null : () => _submit(asDraft: false),
                         style: ElevatedButton.styleFrom(

@@ -4,6 +4,7 @@ import '../app/router.dart';
 import 'package:teamspace/data/models/rule_models.dart';
 import 'package:teamspace/data/repositories/rule_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 enum RuleStatusFilter { all, inEffect, upcoming, recent }
 
@@ -137,16 +138,10 @@ class _RuleListScreenState extends State<RuleListScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
@@ -230,6 +225,7 @@ class _RuleListScreenState extends State<RuleListScreen> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: const Color(0xFFE2E8F0)),
+                          boxShadow: AppShadows.card,
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                         child: TextField(
@@ -323,6 +319,7 @@ class _RuleListScreenState extends State<RuleListScreen> {
                             color: const Color(0xFFEFF6FF).withAlpha(180),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(color: const Color(0xFFDBEAFE)),
+                            boxShadow: AppShadows.card,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,9 +359,13 @@ class _RuleListScreenState extends State<RuleListScreen> {
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              SizedBox(
+                              Container(
                                 width: double.infinity,
                                 height: 48,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: AppShadows.card,
+                                ),
                                 child: ElevatedButton(
                                   onPressed: () => context.push(
                                     '${AppRoutes.ruleRevisionCompare}?id=${featured.id}',
@@ -425,6 +426,7 @@ class _RuleListScreenState extends State<RuleListScreen> {
                         decoration: BoxDecoration(
                           color: const Color(0x80EFF6FF),
                           borderRadius: BorderRadius.circular(16),
+                          boxShadow: AppShadows.card,
                         ),
                         child: const Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,13 +475,7 @@ class _RuleListScreenState extends State<RuleListScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

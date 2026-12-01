@@ -1,10 +1,12 @@
-/// 서버가 받는 공식 부서 목록 (11개)
+/// 서버가 받는 공식 부서 목록 (12개, GET /departments 기준)
 /// 회원가입, 프로필 수정, 운영 제안, 문의, 사람 찾기 필터에서 같이 써요.
 /// 이 목록에 없는 값을 보내면 서버가 422로 거절해요.
+/// ※ 'PM / PO', '전공 리더'는 조직도에는 있지만 계정 부서로 지정 가능한 값은 아니에요.
 class Departments {
   Departments._();
 
   static const List<String> official = [
+    'Founder',
     'NativeOps',
     'FA',
     'NativeLab',

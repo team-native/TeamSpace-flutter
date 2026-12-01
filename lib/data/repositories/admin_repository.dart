@@ -267,6 +267,34 @@ class AdminRepository {
       if (agenda != null) 'agenda': agenda,
     });
   }
+  // ───────────────────────── 규칙 개정 ─────────────────────────
+
+  /// slug가 이미 존재하면 서버가 자동으로 "개정"(이전 버전은 이력으로 저장),
+  /// 없으면 "최초 등록"으로 처리해요.
+  Future<Map<String, dynamic>> reviseDoc({
+    required String slug,
+    required String title,
+    String? category,
+    String type = 'RULE',
+    String? version,
+    required String copy,
+    String? note,
+    String? effectiveAt,
+    bool notify = true,
+  }) async {
+    final data = await ApiClient.instance.post('/admin/docs', body: {
+      'slug': slug,
+      'title': title,
+      if (category != null && category.isNotEmpty) 'category': category,
+      'type': type,
+      if (version != null && version.isNotEmpty) 'version': version,
+      'copy': copy,
+      if (note != null && note.isNotEmpty) 'note': note,
+      if (effectiveAt != null && effectiveAt.isNotEmpty) 'effectiveAt': effectiveAt,
+      'notify': notify,
+    });
+    return _asMap(data);
+  }
 }
 
 

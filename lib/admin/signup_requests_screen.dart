@@ -8,6 +8,7 @@ import 'package:teamspace/data/models/people_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/data/repositories/people_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 가입 요청 (Admin)
 /// - GET /admin/signup-requests
@@ -315,7 +316,7 @@ class _SignupRequestsScreenState extends State<SignupRequestsScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -374,7 +375,7 @@ class _SignupRequestsScreenState extends State<SignupRequestsScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
       child: Row(
         children: [
           Expanded(

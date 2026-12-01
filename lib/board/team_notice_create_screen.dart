@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 전체 공지 작성
 /// - POST /admin/notices (Admin · FA · Leader만 호출 가능해요)
@@ -122,16 +123,10 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
@@ -154,16 +149,10 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.more_horiz_rounded,
@@ -281,6 +270,7 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: AppShadows.card,
                       ),
                       child: TextField(
                         controller: _titleController,
@@ -318,6 +308,7 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: AppShadows.card,
                       ),
                       child: TextField(
                         controller: _bodyController,
@@ -347,6 +338,7 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,9 +357,13 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                             style: TextStyle(fontSize: 13, color: textLightGrey),
                           ),
                           const SizedBox(height: 16),
-                          SizedBox(
+                          Container(
                             width: double.infinity,
                             height: 44,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: AppShadows.card,
+                            ),
                             child: ElevatedButton(
                               onPressed: () => _toast('첨부 기능은 준비 중이에요.'),
                               style: ElevatedButton.styleFrom(
@@ -399,6 +395,7 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,6 +477,7 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                       decoration: BoxDecoration(
                         color: const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(20),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,6 +537,7 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -597,9 +596,13 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                           const SizedBox(height: 20),
 
                           // 확정 버튼
-                          SizedBox(
+                          Container(
                             width: double.infinity,
                             height: 52,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: AppShadows.card,
+                            ),
                             child: ElevatedButton(
                               onPressed: _isSubmitting ? null : () => _submit(asDraft: false),
                               style: ElevatedButton.styleFrom(
@@ -629,9 +632,13 @@ class _TeamNoticeCreateScreenState extends State<TeamNoticeCreateScreen> {
                           const SizedBox(height: 10),
 
                           // 임시 저장 버튼
-                          SizedBox(
+                          Container(
                             width: double.infinity,
                             height: 52,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: AppShadows.card,
+                            ),
                             child: ElevatedButton(
                               onPressed: _isSubmitting ? null : () => _submit(asDraft: true),
                               style: ElevatedButton.styleFrom(

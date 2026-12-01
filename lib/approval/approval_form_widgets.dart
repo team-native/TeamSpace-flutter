@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:teamspace/core/network/api_client.dart';
 import 'package:teamspace/data/models/approval_models.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 // =============================================================================
 // 결재 올리기 시트에서 같이 쓰는 위젯 · 팝업 · 결재선 미리보기
@@ -197,6 +198,7 @@ Widget buildApprovalTextField(
     decoration: BoxDecoration(
       color: const Color(0xFFF8FAFC),
       borderRadius: BorderRadius.circular(14),
+      boxShadow: AppShadows.card,
     ),
     child: TextField(
       controller: controller,
@@ -225,6 +227,7 @@ Widget buildApprovalDropdownSelector(String value, {VoidCallback? onTap}) {
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(14),
+        boxShadow: AppShadows.card,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -257,6 +260,7 @@ Widget buildApprovalDatePickerField(String dateText, {VoidCallback? onTap}) {
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(14),
+        boxShadow: AppShadows.card,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -282,6 +286,7 @@ Widget buildApprovalTextArea(TextEditingController controller, String hintText, 
     decoration: BoxDecoration(
       color: const Color(0xFFF8FAFC),
       borderRadius: BorderRadius.circular(14),
+      boxShadow: AppShadows.card,
     ),
     child: TextField(
       controller: controller,
@@ -312,6 +317,7 @@ Widget buildApprovalAddFileButton({VoidCallback? onTap}) {
           color: const Color(0xFFE5E7EB),
           style: BorderStyle.solid,
         ),
+        boxShadow: AppShadows.card,
       ),
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -384,6 +390,7 @@ Widget buildApprovalHorizontalLine(List<ApprovalLineMember> members) {
     decoration: BoxDecoration(
       color: const Color(0xFFF8FAFC),
       borderRadius: BorderRadius.circular(16),
+      boxShadow: AppShadows.card,
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -420,6 +427,7 @@ Widget buildApprovalVerticalLineItem(String name, String subtitle, String stepBa
     decoration: BoxDecoration(
       color: const Color(0xFFF8FAFC),
       borderRadius: BorderRadius.circular(14),
+      boxShadow: AppShadows.card,
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -470,8 +478,12 @@ Widget buildApprovalActionButton({
 }) {
   final bg = isSecondary ? const Color(0xFFF1F5F9) : const Color(0xFF2F80ED);
   final fg = isSecondary ? const Color(0xFF4B5563) : Colors.white;
-  return SizedBox(
+  return Container(
     height: 52,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      boxShadow: AppShadows.card,
+    ),
     child: ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(

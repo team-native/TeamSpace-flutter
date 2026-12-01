@@ -5,8 +5,10 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/approval_models.dart';
 import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/widgets/attachment_list_card.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 결재 상세
 /// - GET  /approvals/{id}            (extra 로 결재 id 문자열을 받아요)
@@ -327,8 +329,12 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SizedBox(
+                child: Container(
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isWorking ? null : _onEditPressed,
                     style: ElevatedButton.styleFrom(
@@ -481,6 +487,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: cardBorderColor, width: 1),
+                boxShadow: AppShadows.card,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -505,6 +512,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: cardBorderColor, width: 1),
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 children: [
@@ -541,6 +549,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: cardBorderColor, width: 1),
+                boxShadow: AppShadows.card,
               ),
               child: reviewers.isEmpty
                   ? const Padding(
@@ -576,16 +585,16 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             const SizedBox(height: 24),
 
             // 6. 첨부파일 섹션
-            const Text(
-              '첨부',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: textDark,
+            if (a.files.isEmpty) ...[
+              const Text(
+                '첨부',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: textDark,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            if (a.files.isEmpty)
+              const SizedBox(height: 12),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -593,73 +602,20 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: cardBorderColor, width: 1),
+                  boxShadow: AppShadows.card,
                 ),
                 child: const Text(
                   '첨부한 파일이 없어요.',
                   style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
                 ),
               ),
-            for (final f in a.files) ...[
-              GestureDetector(
-                // 첨부 파일은 로그인 정보가 있어야 내려받을 수 있어서 아직 앱에서 열 수 없어요
-                onTap: () => _toast('첨부 파일 열기는 준비 중이에요.'),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: cardBorderColor, width: 1),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.description_outlined,
-                          color: primaryBlue,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              f.filename,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: textDark,
-                              ),
-                            ),
-                            if (f.sizeText.isNotEmpty) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                f.sizeText,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: textGrey,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            ] else
+              AttachmentListCard(
+                title: '첨부',
+                files: a.files
+                    .map((f) => AttachmentRef(id: f.id, url: f.url, filename: f.filename, sizeText: f.sizeText))
+                    .toList(),
               ),
-              const SizedBox(height: 8),
-            ],
             const SizedBox(height: 16),
 
             // 7. 코멘트 섹션
@@ -680,6 +636,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: cardBorderColor, width: 1),
+                  boxShadow: AppShadows.card,
                 ),
                 child: const Text(
                   '아직 남겨진 코멘트가 없어요.',
@@ -694,6 +651,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: cardBorderColor, width: 1),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

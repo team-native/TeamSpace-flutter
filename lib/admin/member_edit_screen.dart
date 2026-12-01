@@ -6,6 +6,7 @@ import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/models/people_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/data/repositories/people_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 멤버 편집 (Admin)
 /// - PATCH /admin/users/{id}        {active, dept, memberId}  → 바꾸는 즉시 저장해요 (저장 버튼 없음)
@@ -30,6 +31,10 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
   List<PersonSummary> _unlinkedCandidates = [];
   bool _loadingCandidates = true;
 
+  // 부서 선택지: 우선 하드코딩 목록으로 바로 보여주고, 서버 목록을 받으면 교체해요.
+  // (GET /departments 호출이 실패해도 화면은 그대로 동작해요.)
+  List<String> _departmentOptions = Departments.official;
+
   @override
   void initState() {
     super.initState();
@@ -39,6 +44,7 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
     _active = widget.person.active;
     _linked = widget.person.linked;
     _loadCandidates();
+    _loadDepartments();
   }
 
   Future<void> _loadCandidates() async {
@@ -51,6 +57,16 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
       });
     } on ApiException {
       if (mounted) setState(() => _loadingCandidates = false);
+    }
+  }
+
+  Future<void> _loadDepartments() async {
+    try {
+      final depts = await PeopleRepository.instance.getDepartments();
+      if (!mounted || depts.isEmpty) return;
+      setState(() => _departmentOptions = depts);
+    } on Object {
+      // 실패하면 기존 하드코딩 목록을 그대로 써요.
     }
   }
 
@@ -203,9 +219,9 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
               const Text('부서', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textDark)),
               const SizedBox(height: 8),
               _dropdownField<String>(
-                value: Departments.official.contains(_dept) ? _dept : null,
+                value: _departmentOptions.contains(_dept) ? _dept : null,
                 hint: _dept?.isNotEmpty == true ? _dept! : '부서 선택',
-                items: Departments.official
+                items: _departmentOptions
                     .map((d) => DropdownMenuItem(value: d, child: Text(d)))
                     .toList(),
                 onChanged: (v) {
@@ -219,7 +235,7 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
 
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppShadows.card),
                 child: Row(
                   children: [
                     Expanded(
@@ -253,7 +269,7 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
               if (_linked)
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), boxShadow: AppShadows.card),
                   child: Row(
                     children: [
                       const Expanded(
@@ -292,9 +308,13 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
               ),
               const SizedBox(height: 32),
 
-              SizedBox(
+              Container(
                 width: double.infinity,
                 height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: AppShadows.card,
+                ),
                 child: OutlinedButton(
                   onPressed: _deleteAccount,
                   style: OutlinedButton.styleFrom(
@@ -316,7 +336,7 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.centerLeft,
-      decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.card),
       child: Text(text, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
     );
   }
@@ -330,7 +350,7 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
     return Container(
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.card),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
           isExpanded: true,

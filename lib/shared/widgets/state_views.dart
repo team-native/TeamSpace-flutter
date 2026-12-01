@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 // 공통 상태 화면 (Figma 14. 공통 상태 / 접근성)
 // - 오류: ErrorStateView
@@ -48,13 +49,7 @@ class StateView extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.02),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
+            boxShadow: AppShadows.card,
           ),
           child: Column(
             children: [
@@ -83,8 +78,12 @@ class StateView extends StatelessWidget {
               ],
               if (primaryLabel != null) ...[
                 const SizedBox(height: 24),
-                SizedBox(
+                Container(
                   width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: onPrimary,
                     style: ElevatedButton.styleFrom(
@@ -142,6 +141,7 @@ class StateView extends StatelessWidget {
             decoration: BoxDecoration(
               color: _noticeBg,
               borderRadius: BorderRadius.circular(14),
+              boxShadow: AppShadows.card,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import '../app/router.dart';
 import 'login_expired_dialog.dart'; // 💡 만료 팝업 모듈 임포트
@@ -105,12 +106,18 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.13),
+                  blurRadius: 60,
+                  offset: const Offset(0, 24),
+                  spreadRadius: -4,
                 ),
               ],
             ),
@@ -125,10 +132,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Text(
                         '비밀번호 찾기',
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                          letterSpacing: -0.4,
+                          color: Color(0xFF191F28),
+                          letterSpacing: -0.16,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -137,23 +144,23 @@ class _LoginScreenState extends State<LoginScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF8E8E93),
-                          letterSpacing: -0.2,
+                          color: Color(0xFF4E5968),
+                          letterSpacing: -0.065,
                         ),
                       ),
                       const SizedBox(height: 18),
                       TextField(
                         controller: resetEmailController,
                         keyboardType: TextInputType.emailAddress,
-                        style: const TextStyle(fontSize: 14, color: Colors.black),
+                        style: const TextStyle(fontSize: 14, color: Color(0xFF191F28)),
                         decoration: InputDecoration(
                           hintText: 's00000@gsm.hs.kr',
                           hintStyle: const TextStyle(
-                            color: Color(0xFFA0A5B1),
+                            color: Color(0xFF8B95A1),
                             fontSize: 14,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF5F6F8),
+                          fillColor: const Color(0xFFF6F7F9),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
@@ -167,9 +174,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, thickness: 1, color: Color(0xFFEAECEF)),
+                const Divider(height: 1, thickness: 1, color: Color(0xFFE5E8EB)),
                 SizedBox(
-                  height: 48,
+                  height: 52,
                   child: Row(
                     children: [
                       Expanded(
@@ -180,8 +187,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               '취소',
                               style: TextStyle(
                                 fontSize: 15,
-                                color: Color(0xFF6B7280),
-                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF4E5968),
+                                fontWeight: FontWeight.normal,
                               ),
                             ),
                           ),
@@ -190,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const VerticalDivider(
                         width: 1,
                         thickness: 1,
-                        color: Color(0xFFEAECEF),
+                        color: Color(0xFFE5E8EB),
                       ),
                       Expanded(
                         child: InkWell(
@@ -212,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               '보내기',
                               style: TextStyle(
                                 fontSize: 15,
-                                color: Color(0xFF2F80ED),
+                                color: Color(0xFF3182F6),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -232,9 +239,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const fieldBgColor = Color(0xFFF5F6F8);
-    const textGreyColor = Color(0xFF8E8E93);
+    const primaryBlue = Color(0xFF3182F6);
+    const inkColor = Color(0xFF191F28);
+    const ink2Color = Color(0xFF4E5968);
+    const fieldBgColor = Color(0xFFF6F7F9);
+    const textGreyColor = Color(0xFF8B95A1);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -247,23 +256,12 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 32),
 
               // 1. 브랜드 로고
-              Image.asset(
-                'assets/images/logo-lockup.png',
+              SvgPicture.asset(
+                'assets/images/logo-lockup.svg',
                 height: 28,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
                   return const Row(
-                    children: [
-                      Icon(Icons.waves_rounded, color: Color(0xFFFFD600), size: 24),
-                      SizedBox(width: 8),
-                      Text(
-                        'Native',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
                   );
                 },
               ),
@@ -274,18 +272,18 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 '다시 만나서 반가워요.',
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                  letterSpacing: -0.5,
+                  color: inkColor,
+                  letterSpacing: -0.56,
                 ),
               ),
               const SizedBox(height: 8),
               const Text(
                 '승인된 Native 계정으로 로그인해 주세요.',
                 style: TextStyle(
-                  fontSize: 14,
-                  color: textGreyColor,
+                  fontSize: 15,
+                  color: ink2Color,
                 ),
               ),
 
@@ -295,9 +293,9 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 '이메일',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: inkColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -306,12 +304,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   hintText: 'name@native.team',
-                  hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 15),
+                  hintStyle: const TextStyle(color: textGreyColor, fontSize: 15),
                   filled: true,
                   fillColor: fieldBgColor,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   suffixIcon: const Icon(
@@ -328,9 +326,9 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 '비밀번호',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: inkColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -339,12 +337,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
                   hintText: '비밀번호를 입력하세요',
-                  hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 15),
+                  hintStyle: const TextStyle(color: textGreyColor, fontSize: 15),
                   filled: true,
                   fillColor: fieldBgColor,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   suffixIcon: IconButton(
@@ -379,13 +377,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Row(
                       children: [
                         SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 18,
+                          height: 18,
                           child: Checkbox(
                             value: _keepLoggedIn,
                             activeColor: primaryBlue,
+                            checkColor: Colors.white,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(5),
                             ),
                             side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
                             onChanged: (val) {
@@ -400,7 +399,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           '로그인 상태 유지',
                           style: TextStyle(
                             fontSize: 13,
-                            color: Colors.black87,
+                            color: ink2Color,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -414,6 +413,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         color: textGreyColor,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -423,16 +423,26 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 120),
 
               // 6. 로그인 버튼
-              SizedBox(
+              Container(
                 width: double.infinity,
-                height: 52,
+                height: 56,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: primaryBlue.withOpacity(0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _handleLogin,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryBlue,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: _isLoading
@@ -447,7 +457,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       : const Text(
                     '로그인',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 17,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),

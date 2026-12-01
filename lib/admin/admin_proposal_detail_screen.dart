@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 운영 제안 상세 처리 (Admin)
 /// - PATCH /admin/proposals/{id} {status?, answer?, note?}
@@ -93,7 +94,7 @@ class _AdminProposalDetailScreenState extends State<AdminProposalDetailScreen> {
             children: [
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -160,9 +161,13 @@ class _AdminProposalDetailScreenState extends State<AdminProposalDetailScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              SizedBox(
+              Container(
                 width: double.infinity,
                 height: 52,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: AppShadows.card,
+                ),
                 child: ElevatedButton(
                   onPressed: _isWorking ? null : _save,
                   style: ElevatedButton.styleFrom(

@@ -6,9 +6,9 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/approval_models.dart';
 import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
-import '../shared/widgets/custom_bottom_nav_bar.dart';
 
 /// 결재 목록
 /// - 내가 올린 결재: GET /approvals?box=mine
@@ -215,9 +215,13 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                   const SizedBox(height: 20),
 
                   // 💡 결재 올리기 파란색 CTA 버튼 -> 05-0 (AppRoutes.approvalTypeSelect) 이동
-                  SizedBox(
+                  Container(
                     width: double.infinity,
                     height: 52,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: AppShadows.card,
+                    ),
                     child: ElevatedButton(
                       onPressed: () async {
                         await context.push(AppRoutes.approvalTypeSelect);
@@ -348,7 +352,6 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 2),
     );
   }
 
@@ -376,6 +379,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: cardBorderColor, width: 1),
+            boxShadow: AppShadows.card,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -428,6 +432,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: cardBorderColor, width: 1),
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               children: [
@@ -524,6 +529,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: cardBorderColor, width: 1),
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               children: [
@@ -560,6 +566,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
       border: Border.all(color: cardBorderColor, width: 1),
+      boxShadow: AppShadows.card,
     ),
     child: Text(text, style: const TextStyle(fontSize: 14, color: Color(0xFF9CA3AF))),
   );
@@ -654,6 +661,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: cardBorderColor, width: 1),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

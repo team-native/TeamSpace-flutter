@@ -6,19 +6,20 @@ import '../app/router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/finance_models.dart';
 import 'package:teamspace/data/repositories/finance_repository.dart';
+import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 
 const List<Color> _avatarBgColors = [
-  Color(0xFFEFF6FF),
-  Color(0xFFF3F4F6),
-  Color(0xFFFFF4E5),
-  Color(0xFFF5F3FF),
+  Color(0xFFF1F6FE),
+  Color(0xFFF2F4F6),
+  Color(0xFFFDF5F0),
+  Color(0xFFF5F3FD),
 ];
 const List<Color> _avatarTextColors = [
-  Color(0xFF2F80ED),
-  Color(0xFF374151),
-  Color(0xFFE09F71),
-  Color(0xFF8B5CF6),
+  Color(0xFF3182F6),
+  Color(0xFF4E5968),
+  Color(0xFFE9A07A),
+  Color(0xFF8B80E9),
 ];
 
 class FinanceCollectionHistoryScreen extends StatefulWidget {
@@ -45,11 +46,31 @@ class _FinanceCollectionHistoryScreenState
   FinanceReceiptTotals? _totals;
   bool _isLoading = true;
   String? _errorMessage;
+  bool _canManage = false; // Admin · FA만 수금 등록 · 수정 가능
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadPermission();
+  }
+
+  Future<void> _loadPermission() async {
+    try {
+      final me = await HomeRepository.instance.getMe();
+      if (!mounted) return;
+      setState(() => _canManage = me.hasRole('admin') || me.hasRole('fa'));
+    } on ApiException {
+      // 권한 조회에 실패해도 목록은 그대로 보여주고, 등록 버튼만 숨겨요.
+    }
+  }
+
+  Future<void> _openReceiptForm({FinanceReceipt? receipt}) async {
+    final changed = await context.push<bool>(
+      AppRoutes.financeReceiptForm,
+      extra: receipt,
+    );
+    if (changed == true) _load();
   }
 
   Future<void> _load() async {
@@ -139,7 +160,7 @@ class _FinanceCollectionHistoryScreenState
                         '취소',
                         style: TextStyle(
                           fontSize: 15,
-                          color: Color(0xFF6B7280),
+                          color: Color(0xFF4E5968),
                         ),
                       ),
                     ),
@@ -148,7 +169,7 @@ class _FinanceCollectionHistoryScreenState
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827),
+                        color: Color(0xFF191F28),
                       ),
                     ),
                     GestureDetector(
@@ -166,14 +187,14 @@ class _FinanceCollectionHistoryScreenState
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2F80ED),
+                          color: Color(0xFF3182F6),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const Divider(height: 1, color: Color(0xFFE5E8EB)),
 
               // 3. iOS 휠 피커 영역 (연도 / 월 세로 분리)
               Expanded(
@@ -185,7 +206,7 @@ class _FinanceCollectionHistoryScreenState
                       height: 44,
                       margin: const EdgeInsets.symmetric(horizontal: 20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
+                        color: const Color(0x143182F6),
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
@@ -212,7 +233,7 @@ class _FinanceCollectionHistoryScreenState
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF111827),
+                                    color: Color(0xFF191F28),
                                   ),
                                 ),
                               );
@@ -224,7 +245,7 @@ class _FinanceCollectionHistoryScreenState
                         Container(
                           width: 1,
                           height: 180,
-                          color: const Color(0xFFF3F4F6),
+                          color: const Color(0xFFE5E8EB),
                         ),
 
                         // 월 피커
@@ -247,7 +268,7 @@ class _FinanceCollectionHistoryScreenState
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF111827),
+                                    color: Color(0xFF191F28),
                                   ),
                                 ),
                               );
@@ -270,8 +291,8 @@ class _FinanceCollectionHistoryScreenState
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
 
     final filteredItems = _items.where((item) {
       if (_selectedTabIndex == 1) return item.isCollected;
@@ -301,11 +322,14 @@ class _FinanceCollectionHistoryScreenState
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 20,
               ),
             ),
           ),
@@ -318,8 +342,30 @@ class _FinanceCollectionHistoryScreenState
             color: textDark,
           ),
         ),
-        // 3단 필터 버튼 클릭 시 iOS 피커 바텀시트 호출
+        // 3단 필터 버튼 클릭 시 피커 바텀시트 호출 (Admin · FA는 '수금 등록' 버튼도 함께 보여요)
         actions: [
+          if (_canManage)
+            Center(
+              child: GestureDetector(
+                onTap: () => _openReceiptForm(),
+                child: Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border:
+                    Border.all(color: const Color(0xFFE5E8EB), width: 1),
+                  ),
+                  child: const Icon(
+                    Icons.add_rounded,
+                    color: textDark,
+                    size: 22,
+                  ),
+                ),
+              ),
+            ),
           Center(
             child: GestureDetector(
               onTap: () => _showDatePickerBottomSheet(context),
@@ -331,7 +377,7 @@ class _FinanceCollectionHistoryScreenState
                   color: Colors.white,
                   shape: BoxShape.circle,
                   border:
-                  Border.all(color: const Color(0x1A000000), width: 1),
+                  Border.all(color: const Color(0xFFE5E8EB), width: 1),
                 ),
                 child: const Icon(
                   Icons.filter_list_rounded,
@@ -376,11 +422,13 @@ class _FinanceCollectionHistoryScreenState
               // 누적 수주 요약 카드 (선택된 연도 동적 연동)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0x1A000000), width: 1),
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                  boxShadow: [
+                    BoxShadow(color: Color(0x0A000D1A), blurRadius: 6, offset: Offset(0, 2)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,20 +436,35 @@ class _FinanceCollectionHistoryScreenState
                     Text(
                       '$_selectedYear년 누적 수주',
                       style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: textGrey,
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
+                        color: Color(0xFF4E5968),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${_money.format(_totals?.totalOrder ?? 0)} 원',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: textDark,
-                        letterSpacing: -0.5,
-                      ),
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          _money.format(_totals?.totalOrder ?? 0),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: textDark,
+                            letterSpacing: -0.44,
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        const Text(
+                          '원',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: textDark,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -431,18 +494,19 @@ class _FinanceCollectionHistoryScreenState
                         child: Text(
                           month,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: textGrey,
                           ),
                         ),
                       ),
                       Container(
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border:
-                          Border.all(color: const Color(0x1A000000), width: 1),
+                          borderRadius: BorderRadius.all(Radius.circular(20)),
+                          boxShadow: [
+                            BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 2)),
+                          ],
                         ),
                         child: ListView.separated(
                           shrinkWrap: true,
@@ -450,7 +514,7 @@ class _FinanceCollectionHistoryScreenState
                           itemCount: items.length,
                           separatorBuilder: (context, index) => const Divider(
                             height: 1,
-                            color: Color(0xFFF3F4F6),
+                            color: Color(0xFFE5E8EB),
                             indent: 16,
                             endIndent: 16,
                           ),
@@ -478,18 +542,18 @@ class _FinanceCollectionHistoryScreenState
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2F80ED) : Colors.white,
+          color: isSelected ? const Color(0xFF3182F6) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: isSelected
               ? null
-              : Border.all(color: const Color(0xFFE5E7EB), width: 1),
+              : Border.all(color: const Color(0xFFE5E8EB), width: 1),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.white : const Color(0xFF6B7280),
+            color: isSelected ? Colors.white : const Color(0xFF4E5968),
           ),
         ),
       ),
@@ -514,30 +578,31 @@ class _FinanceCollectionHistoryScreenState
         '${AppRoutes.orderDetail}?project=${Uri.encodeComponent(item.project)}',
         extra: item,
       ),
+      onLongPress: _canManage ? () => _openReceiptForm(receipt: item) : null,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: _avatarBgColors[colorIndex],
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
                 child: Text(
                   initial,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: _avatarTextColors[colorIndex],
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -545,12 +610,13 @@ class _FinanceCollectionHistoryScreenState
                   Text(
                     item.project.isNotEmpty ? item.project : '프로젝트 미지정',
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
+                      color: Color(0xFF191F28),
+                      letterSpacing: -0.14,
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       Container(
@@ -558,27 +624,27 @@ class _FinanceCollectionHistoryScreenState
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: isCompleted
-                              ? const Color(0xFFE6F4EA)
-                              : const Color(0xFFFFF4E5),
-                          borderRadius: BorderRadius.circular(6),
+                              ? const Color(0xFFF2F2F1)
+                              : const Color(0xFFFDF5F0),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           item.status.isNotEmpty ? item.status : '상태 미확인',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: isCompleted
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFFE09F71),
+                                ? const Color(0xFF2E9A69)
+                                : const Color(0xFFE9A07A),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Text(
                         dateLabel,
                         style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF8E8E93),
+                          fontSize: 11,
+                          color: Color(0xFF8B95A1),
                         ),
                       ),
                     ],
@@ -592,9 +658,10 @@ class _FinanceCollectionHistoryScreenState
                 Text(
                   amountLabel,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF111827),
+                    color: Color(0xFF191F28),
+                    letterSpacing: -0.28,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -602,7 +669,7 @@ class _FinanceCollectionHistoryScreenState
                   item.client.isNotEmpty ? item.client : '클라이언트 미지정',
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF8E8E93),
+                    color: Color(0xFF8B95A1),
                   ),
                 ),
               ],

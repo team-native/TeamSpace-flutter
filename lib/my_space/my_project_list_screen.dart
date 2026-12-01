@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/my_space_models.dart';
 import 'package:teamspace/data/repositories/my_space_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import '../app/router.dart';
 
 class MyProjectListScreen extends StatefulWidget {
@@ -213,6 +214,7 @@ class _MyProjectListScreenState extends State<MyProjectListScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
+        boxShadow: AppShadows.card,
       ),
       child: Text(text, style: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8))),
     );
@@ -236,6 +238,7 @@ class _MyProjectListScreenState extends State<MyProjectListScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
+        boxShadow: AppShadows.card,
       ),
       child: ListView.separated(
         shrinkWrap: true,

@@ -6,6 +6,7 @@ import 'package:teamspace/data/models/community_models.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 import '../app/router.dart';
 
 enum NoticeFilter {
@@ -294,13 +295,7 @@ class _TeamNoticeListScreenState extends State<TeamNoticeListScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color.fromRGBO(0, 0, 0, 0.02),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+                  boxShadow: AppShadows.card,
                 ),
                 child: ListView.separated(
                   shrinkWrap: true,

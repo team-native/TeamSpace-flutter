@@ -7,6 +7,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/document_models.dart';
 import 'package:teamspace/data/repositories/document_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class DocumentSearchScreen extends StatefulWidget {
   const DocumentSearchScreen({super.key});
@@ -104,6 +105,7 @@ class _DocumentSearchScreenState extends State<DocumentSearchScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Row(
                         children: [
@@ -268,6 +270,7 @@ class _DocumentSearchScreenState extends State<DocumentSearchScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
+                      boxShadow: AppShadows.card,
                     ),
                     child: ListView.separated(
                       shrinkWrap: true,

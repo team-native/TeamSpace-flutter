@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/core/notification/notification_permission.dart';
 import 'package:teamspace/data/models/notification_settings.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class NotificationDiagnoseScreen extends StatefulWidget {
   const NotificationDiagnoseScreen({super.key});
@@ -154,12 +155,11 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const lightBlueBg = Color(0xFFEBF3FF);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF4B5563);
-    const cardBorderColor = Color(0x1A000000);
+    const primaryBlue = Color(0xFF3182F6);
+    const lightBlueBg = Color(0xFFF1F6FE);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -179,25 +179,19 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                         context.go(AppRoutes.home);
                       }
                     },
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(17),
                     child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        border: Border.all(color: const Color(0xFFE5E8EB)),
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
                         color: textDark,
-                        size: 24,
+                        size: 16,
                       ),
                     ),
                   ),
@@ -206,24 +200,23 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                       child: Text(
                         '알림 수신 진단',
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: textDark,
-                          letterSpacing: -0.4,
                         ),
                       ),
                     ),
                   ),
                   InkWell(
                     onTap: () {},
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(17),
                     child: const SizedBox(
-                      width: 36,
-                      height: 36,
+                      width: 34,
+                      height: 34,
                       child: Icon(
                         Icons.more_horiz_rounded,
                         color: textGrey,
-                        size: 24,
+                        size: 16,
                       ),
                     ),
                   ),
@@ -248,7 +241,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: cardBorderColor, width: 1),
+                      boxShadow: AppShadows.card,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,13 +256,13 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                         ),
                         const SizedBox(height: 16),
                         _buildStatusRow(NotificationPermission.label, _deviceText),
-                        const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                        const Divider(height: 24, color: Color(0xFFE5E8EB)),
                         _buildStatusRow('앱 푸시', _pushText),
-                        const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                        const Divider(height: 24, color: Color(0xFFE5E8EB)),
                         _buildStatusRow('방해 금지', _dndText),
-                        const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                        const Divider(height: 24, color: Color(0xFFE5E8EB)),
                         _buildStatusRow('앱 카테고리', _categoryText),
-                        const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                        const Divider(height: 24, color: Color(0xFFE5E8EB)),
                         _buildStatusRow('전체 공지', _noticeText),
                         if (_errorMessage != null) ...[
                           const SizedBox(height: 12),
@@ -355,7 +348,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: cardBorderColor, width: 1),
+                      boxShadow: AppShadows.card,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,7 +400,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF3F4F6),
+                        backgroundColor: const Color(0xFFF2F4F6),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -418,7 +411,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF374151),
+                          color: Color(0xFF4E5968),
                         ),
                       ),
                     ),
@@ -433,7 +426,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                     child: ElevatedButton(
                       onPressed: _openCategorySetting,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF3F4F6),
+                        backgroundColor: const Color(0xFFF2F4F6),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -444,7 +437,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF374151),
+                          color: Color(0xFF4E5968),
                         ),
                       ),
                     ),
@@ -482,16 +475,16 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
         break;
       case DeviceNotificationStatus.unsupported:
         icon = Icons.help_outline_rounded;
-        color = const Color(0xFF6B7280);
-        bg = const Color(0xFFF3F4F6);
+        color = const Color(0xFF4E5968);
+        bg = const Color(0xFFF2F4F6);
         badge = '확인 불가';
         title = '이 기기에서는\n알림 권한을 확인할 수 없어요.';
         description = '휴대폰(Android · iOS)에서 열면 기기 알림 상태를 확인할 수 있어요. 앱 안 알림센터에는 계속 쌓이고 있어요.';
         break;
       case null:
         icon = Icons.notifications_none_rounded;
-        color = const Color(0xFF6B7280);
-        bg = const Color(0xFFF3F4F6);
+        color = const Color(0xFF4E5968);
+        bg = const Color(0xFFF2F4F6);
         badge = '확인 중';
         title = '알림 상태를\n확인하고 있어요.';
         description = '잠시만 기다려 주세요.';
@@ -499,8 +492,8 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
       case DeviceNotificationStatus.denied:
       case DeviceNotificationStatus.permanentlyDenied:
         icon = Icons.notifications_off_outlined;
-        color = const Color(0xFFEF4444);
-        bg = const Color(0xFFFEF2F2);
+        color = const Color(0xFFD65A4E);
+        bg = const Color(0xFFF2F2F1);
         badge = '기기 알림 꺼짐';
         title = '기기에서 알림이\n차단되어 있어요.';
         description = '새 요청이 와도 잠금화면에 표시되지 않아요. 앱 안 알림센터에는 계속 쌓이고 있어요.';
@@ -543,10 +536,10 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
           title,
           style: TextStyle(
             fontSize: 22,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.bold,
             color: textDark,
-            height: 1.3,
-            letterSpacing: -0.5,
+            height: 1.4,
+            letterSpacing: -0.44,
           ),
         ),
         const SizedBox(height: 10),
@@ -554,8 +547,8 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
           description,
           style: const TextStyle(
             fontSize: 13,
-            color: Color(0xFF6B7280),
-            height: 1.45,
+            color: Color(0xFF4E5968),
+            height: 1.65,
           ),
         ),
       ],
@@ -570,7 +563,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
           label,
           style: const TextStyle(
             fontSize: 13,
-            color: Color(0xFF8E8E93),
+            color: Color(0xFF8B95A1),
           ),
         ),
         Text(
@@ -578,7 +571,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF111827),
+            color: Color(0xFF191F28),
           ),
         ),
       ],
@@ -590,7 +583,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
     required String subtitle,
     required bool isActive,
   }) {
-    const primaryBlue = Color(0xFF2F80ED);
+    const primaryBlue = Color(0xFF3182F6);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,13 +592,13 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
           width: 24,
           height: 24,
           decoration: BoxDecoration(
-            color: isActive ? primaryBlue : const Color(0xFFE5E7EB),
+            color: isActive ? primaryBlue : const Color(0xFFE5E8EB),
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.check_rounded,
             size: 16,
-            color: isActive ? Colors.white : const Color(0xFF9CA3AF),
+            color: isActive ? Colors.white : const Color(0xFF8B95A1),
           ),
         ),
         const SizedBox(width: 12),
@@ -618,7 +611,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: isActive ? primaryBlue : const Color(0xFF111827),
+                  color: isActive ? primaryBlue : const Color(0xFF191F28),
                 ),
               ),
               const SizedBox(height: 2),
@@ -626,7 +619,7 @@ class _NotificationDiagnoseScreenState extends State<NotificationDiagnoseScreen>
                 subtitle,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF8E8E93),
+                  color: Color(0xFF8B95A1),
                 ),
               ),
             ],

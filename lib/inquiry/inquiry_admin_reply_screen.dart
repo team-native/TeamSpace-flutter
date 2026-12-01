@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/community_models.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 문의 검토 · 답변 (관리자 · 담당 부서)
 /// - POST /admin/inquiries/{id}/answer { text } → 공식 답변 등록 (상태는 서버가 자동으로 '답변 완료'로 바꿔요)
@@ -248,13 +249,7 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,13 +311,7 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,9 +335,13 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
                 const SizedBox(height: 10),
                 _buildSettingRow('현재 상태', inquiry.status, isStatus: true),
                 const SizedBox(height: 16),
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: () => _toast('담당자 배정 기능은 준비 중이에요.'),
                     style: ElevatedButton.styleFrom(
@@ -390,6 +383,7 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: AppShadows.card,
             ),
             child: TextField(
               controller: _replyController,
@@ -419,13 +413,7 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,9 +435,13 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: () => _toast('준비 중이에요.'),
                     style: ElevatedButton.styleFrom(
@@ -481,13 +473,7 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,8 +547,12 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: SizedBox(
+                child: Container(
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _submit,
                     style: ElevatedButton.styleFrom(
@@ -601,6 +591,7 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFEFF6FF),
               borderRadius: BorderRadius.circular(20),
+              boxShadow: AppShadows.card,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,13 +624,7 @@ class _InquiryAdminReplyScreenState extends State<InquiryAdminReplyScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.02),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

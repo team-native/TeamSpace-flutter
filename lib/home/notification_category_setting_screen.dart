@@ -6,6 +6,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/notification_settings.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class NotificationCategorySettingScreen extends StatefulWidget {
   const NotificationCategorySettingScreen({super.key});
@@ -88,7 +89,7 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const textDark = Color(0xFF111827);
+    const textDark = Color(0xFF191F28);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -111,25 +112,19 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
                           context.go(AppRoutes.home);
                         }
                       },
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(18),
                       child: Container(
                         width: 36,
                         height: 36,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color.fromRGBO(0, 0, 0, 0.04),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
+                          border: Border.all(color: const Color(0xFFE5E8EB)),
                         ),
                         child: const Icon(
                           Icons.chevron_left_rounded,
                           color: textDark,
-                          size: 24,
+                          size: 16,
                         ),
                       ),
                     ),
@@ -137,10 +132,10 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
                   const Text(
                     '알림 설정',
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: textDark,
-                      letterSpacing: -0.4,
+                      letterSpacing: -0.16,
                     ),
                   ),
                 ],
@@ -156,10 +151,10 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
   }
 
   Widget _buildBody() {
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textSub = Color(0xFF6B7280);
-    const textGrey = Color(0xFF8E8E93);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textSub = Color(0xFF4E5968);
+    const textGrey = Color(0xFF8B95A1);
 
     final settings = _settings;
 
@@ -192,20 +187,20 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
           '어떤 알림을 받을까요?',
           style: TextStyle(
             fontSize: 22,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.bold,
             color: textDark,
-            letterSpacing: -0.5,
+            letterSpacing: -0.44,
           ),
         ),
 
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
 
         const Text(
           'Native 앱은 알림 → 확인 → 처리 흐름을 위해 만들어졌어요.',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 14,
             color: textSub,
-            height: 1.4,
+            height: 1.5,
           ),
         ),
 
@@ -216,6 +211,7 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
+            boxShadow: AppShadows.card,
           ),
           child: Column(
             children: [
@@ -229,10 +225,10 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
                 onChanged: (val) =>
                     _toggleKind(NotificationSettings.kindMyTask, val),
               ),
-              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const Divider(height: 1, color: Color(0xFFE5E8EB)),
 
               _buildSettingTile(
-                iconBgColor: const Color(0xFFFFF7ED),
+                iconBgColor: const Color(0xFFFFF4E6),
                 iconColor: const Color(0xFFF97316),
                 iconData: Icons.account_balance_wallet_outlined,
                 title: 'NativeLab 재정',
@@ -241,10 +237,10 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
                 onChanged: (val) =>
                     _toggleKind(NotificationSettings.kindFinance, val),
               ),
-              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const Divider(height: 1, color: Color(0xFFE5E8EB)),
 
               _buildSettingTile(
-                iconBgColor: const Color(0xFFECFDF5),
+                iconBgColor: const Color(0xFFF0FDF4),
                 iconColor: const Color(0xFF10B981),
                 iconData: Icons.menu_book_rounded,
                 title: '제도 · 규칙 변경',
@@ -253,10 +249,10 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
                 onChanged: (val) =>
                     _toggleKind(NotificationSettings.kindRule, val),
               ),
-              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const Divider(height: 1, color: Color(0xFFE5E8EB)),
 
               _buildSettingTile(
-                iconBgColor: const Color(0xFFF3E8FF),
+                iconBgColor: const Color(0xFFFDF4FF),
                 iconColor: const Color(0xFFA855F7),
                 iconData: Icons.calendar_today_rounded,
                 title: 'Native 일정',
@@ -265,10 +261,10 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
                 onChanged: (val) =>
                     _toggleKind(NotificationSettings.kindEvent, val),
               ),
-              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const Divider(height: 1, color: Color(0xFFE5E8EB)),
 
               _buildSettingTile(
-                iconBgColor: const Color(0xFFF3F4F6),
+                iconBgColor: const Color(0xFFF8F9FA),
                 iconColor: textSub,
                 iconData: Icons.campaign_outlined,
                 title: '전체 공지',
@@ -288,6 +284,7 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
+            boxShadow: AppShadows.card,
           ),
           child: Row(
             children: [
@@ -295,7 +292,7 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEBF3FF),
+                  color: const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -351,9 +348,9 @@ class _NotificationCategorySettingScreenState extends State<NotificationCategory
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

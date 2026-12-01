@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 모집 자리 관리 (Admin)
 /// - GET /projects              → 프로젝트 고르기
@@ -281,10 +282,15 @@ class _ProjectOpeningsScreenState extends State<ProjectOpeningsScreen> {
               final status = (project['status'] ?? '').toString();
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: AppShadows.card,
+                  ),
+                  child: Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
                     borderRadius: BorderRadius.circular(14),
                     onTap: _isLoadingDetail ? null : () => _selectProject(project),
                     child: Padding(
@@ -312,6 +318,7 @@ class _ProjectOpeningsScreenState extends State<ProjectOpeningsScreen> {
                       ),
                     ),
                   ),
+                ),
                 ),
               );
             },
@@ -348,7 +355,7 @@ class _ProjectOpeningsScreenState extends State<ProjectOpeningsScreen> {
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -378,9 +385,13 @@ class _ProjectOpeningsScreenState extends State<ProjectOpeningsScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isSaving ? null : _addOpening,
                     style: ElevatedButton.styleFrom(
@@ -408,7 +419,7 @@ class _ProjectOpeningsScreenState extends State<ProjectOpeningsScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

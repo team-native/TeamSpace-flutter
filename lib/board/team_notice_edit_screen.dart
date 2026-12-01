@@ -4,6 +4,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/community_models.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 공지 수정
 /// - GET /notices/{id}, PATCH /admin/notices/{id}
@@ -136,16 +137,10 @@ class _TeamNoticeEditScreenState extends State<TeamNoticeEditScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
@@ -168,16 +163,10 @@ class _TeamNoticeEditScreenState extends State<TeamNoticeEditScreen> {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.04),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
                       child: const Icon(
                         Icons.more_horiz_rounded,
@@ -242,6 +231,7 @@ class _TeamNoticeEditScreenState extends State<TeamNoticeEditScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: AppShadows.card,
             ),
             child: TextField(
               controller: _titleController,
@@ -279,6 +269,7 @@ class _TeamNoticeEditScreenState extends State<TeamNoticeEditScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: AppShadows.card,
             ),
             child: TextField(
               controller: _bodyController,
@@ -335,6 +326,7 @@ class _TeamNoticeEditScreenState extends State<TeamNoticeEditScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
+              boxShadow: AppShadows.card,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -432,9 +424,13 @@ class _TeamNoticeEditScreenState extends State<TeamNoticeEditScreen> {
           const SizedBox(height: 28),
 
           // 수정 완료 버튼
-          SizedBox(
+          Container(
             width: double.infinity,
             height: 52,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: AppShadows.card,
+            ),
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _submit,
               style: ElevatedButton.styleFrom(

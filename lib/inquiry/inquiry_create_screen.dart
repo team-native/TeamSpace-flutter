@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 문의 작성
 /// - POST /inquiries { type, dept, title, body, anonymous }
@@ -377,6 +378,7 @@ class _InquiryCreateScreenState extends State<InquiryCreateScreen> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: AppShadows.card,
                       ),
                       child: TextField(
                         controller: _titleController,
@@ -414,6 +416,7 @@ class _InquiryCreateScreenState extends State<InquiryCreateScreen> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: AppShadows.card,
                       ),
                       child: TextField(
                         controller: _contentController,
@@ -564,9 +567,13 @@ class _InquiryCreateScreenState extends State<InquiryCreateScreen> {
                     const SizedBox(height: 28),
 
                     // 💡 문의 제출 버튼 — POST /inquiries 호출 후 완료 팝업
-                    SizedBox(
+                    Container(
                       width: double.infinity,
                       height: 52,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppShadows.card,
+                      ),
                       child: ElevatedButton(
                         onPressed: _isSubmitting ? null : _submit,
                         style: ElevatedButton.styleFrom(

@@ -5,6 +5,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/document_models.dart';
 import 'package:teamspace/data/repositories/document_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class TemplateDetailScreen extends StatefulWidget {
   const TemplateDetailScreen({super.key});
@@ -172,6 +173,7 @@ class _TemplateDetailScreenState extends State<TemplateDetailScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
+                          boxShadow: AppShadows.card,
                         ),
                         child: const Text(
                           '이 템플릿에 등록된 세부 항목 정보가 아직 없어요.',
@@ -184,6 +186,7 @@ class _TemplateDetailScreenState extends State<TemplateDetailScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
+                          boxShadow: AppShadows.card,
                         ),
                         child: Column(
                           children: [
@@ -227,9 +230,13 @@ class _TemplateDetailScreenState extends State<TemplateDetailScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 color: bgColor,
-                child: SizedBox(
+                child: Container(
                   width: double.infinity,
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton.icon(
                     onPressed: () => context.push(
                       '${AppRoutes.approvalTypeSelect}?templateSlug=${detail.doc.slug}',

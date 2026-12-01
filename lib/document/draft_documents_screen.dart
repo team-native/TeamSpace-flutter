@@ -6,6 +6,7 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/approval_models.dart';
 import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class DraftDocumentsScreen extends StatefulWidget {
   const DraftDocumentsScreen({super.key});
@@ -246,8 +247,11 @@ class _DraftDocumentsScreenState extends State<DraftDocumentsScreen> {
                               final item = _drafts[index];
                               return _buildDraftCard(
                                 item: item,
+                                // 💡 결재 상세 화면은 URL 쿼리(?id=...)가 아니라
+                                // extra로 넘긴 id만 읽어요. 쿼리로 넘기면 화면이
+                                // "어떤 결재인지 알 수 없어요"로 떠서 extra로 바꿨어요.
                                 onContinue: () =>
-                                    context.push('${AppRoutes.approvalDetail}?id=${item.id}'),
+                                    context.push(AppRoutes.approvalDetail, extra: item.id),
                                 onDelete: () => _showDeleteConfirmDialog(item),
                               );
                             },
@@ -339,13 +343,7 @@ class _DraftDocumentsScreenState extends State<DraftDocumentsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.02),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,9 +424,13 @@ class _DraftDocumentsScreenState extends State<DraftDocumentsScreen> {
           const SizedBox(height: 20),
 
           // 버튼 1: 이어서 작성
-          SizedBox(
+          Container(
             width: double.infinity,
             height: 48,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: AppShadows.card,
+            ),
             child: ElevatedButton(
               onPressed: onContinue,
               style: ElevatedButton.styleFrom(

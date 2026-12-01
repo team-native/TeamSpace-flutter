@@ -44,12 +44,30 @@ class CustomBottomNavBar extends StatelessWidget {
     const primaryBlue = Color(0xFF2F80ED);
     const textGrey = Color(0xFF9CA3AF);
 
-    final List<Map<String, dynamic>> items = [
-      {'icon': Icons.home_rounded, 'label': '홈'},
-      {'icon': Icons.show_chart_rounded, 'label': '재무'},
-      {'icon': Icons.assignment_turned_in_outlined, 'label': '결재'},
-      {'icon': Icons.folder_open_rounded, 'label': '문서함'},
-      {'icon': Icons.person_outline_rounded, 'label': '내 공간'},
+    // 💡 '재무' 아이콘은 Material 기본 아이콘 중엔 축(L자)이 있는 꺾은선 그래프가 없어서,
+    // 시안과 똑같이 보이도록 CustomPaint로 직접 그렸어요. 나머지는 outline 계열로 맞췄어요.
+    final List<_NavItem> items = [
+      _NavItem(
+        label: '홈',
+        iconBuilder: (color) => Icon(Icons.home_outlined, size: 20, color: color),
+      ),
+      _NavItem(
+        label: '재무',
+        iconBuilder: (color) => _FinanceChartIcon(size: 20, color: color),
+      ),
+      _NavItem(
+        label: '결재',
+        iconBuilder: (color) =>
+            Icon(Icons.assignment_turned_in_outlined, size: 20, color: color),
+      ),
+      _NavItem(
+        label: '문서함',
+        iconBuilder: (color) => Icon(Icons.folder_outlined, size: 20, color: color),
+      ),
+      _NavItem(
+        label: '내 공간',
+        iconBuilder: (color) => Icon(Icons.person_outline, size: 20, color: color),
+      ),
     ];
 
     return Container(
@@ -84,6 +102,7 @@ class CustomBottomNavBar extends StatelessWidget {
             children: List.generate(items.length, (index) {
               final isSelected = currentIndex == index;
               final item = items[index];
+              final iconColor = isSelected ? Colors.white : textGrey;
 
               return Expanded(
                 child: GestureDetector(
@@ -102,20 +121,16 @@ class CustomBottomNavBar extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          item['icon'] as IconData,
-                          size: 20,
-                          color: isSelected ? Colors.white : textGrey,
-                        ),
+                        item.iconBuilder(iconColor),
                         const SizedBox(height: 2),
                         Text(
-                          item['label'] as String,
+                          item.label,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.w500,
-                            color: isSelected ? Colors.white : textGrey,
+                            color: iconColor,
                           ),
                         ),
                       ],
@@ -129,4 +144,63 @@ class CustomBottomNavBar extends StatelessWidget {
       ),
     );
   }
+}
+
+class _NavItem {
+  final String label;
+  final Widget Function(Color color) iconBuilder;
+
+  _NavItem({required this.label, required this.iconBuilder});
+}
+
+/// 축(L자) + 꺾은선(저점 → 작은 봉우리 → 살짝 하강 → 큰 봉우리) 형태의 '재무' 아이콘.
+/// Material 기본 아이콘 세트엔 이 모양이 없어서 직접 그렸어요.
+class _FinanceChartIcon extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const _FinanceChartIcon({required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size(size, size),
+      painter: _FinanceChartPainter(color: color),
+    );
+  }
+}
+
+class _FinanceChartPainter extends CustomPainter {
+  final Color color;
+
+  _FinanceChartPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.width * 0.1
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final w = size.width;
+    final h = size.height;
+
+    // 축 (세로선 + 가로선, L자 모양)
+    canvas.drawLine(Offset(w * 0.16, h * 0.06), Offset(w * 0.16, h * 0.88), paint);
+    canvas.drawLine(Offset(w * 0.16, h * 0.88), Offset(w * 0.94, h * 0.88), paint);
+
+    // 꺾은선 그래프: 저점 → 작은 봉우리 → 살짝 하강 → 큰 봉우리
+    final path = Path()
+      ..moveTo(w * 0.30, h * 0.70)
+      ..lineTo(w * 0.50, h * 0.46)
+      ..lineTo(w * 0.62, h * 0.56)
+      ..lineTo(w * 0.86, h * 0.20);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FinanceChartPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

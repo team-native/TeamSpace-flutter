@@ -7,6 +7,7 @@ import 'package:teamspace/data/repositories/home_repository.dart';
 import '../shared/widgets/custom_bottom_nav_bar.dart';
 import '../app/router.dart';
 import '../shared/widgets/schedule_detail_bottom_sheet.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 class ScheduleCalendarScreen extends StatefulWidget {
   /// 예전 라우터 호환용이에요. 실제 관리자 여부는 서버(GET /me의 roles)로 판단해요.
@@ -277,6 +278,7 @@ class _ScheduleCalendarScreenState extends State<ScheduleCalendarScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
+                    boxShadow: AppShadows.card,
                   ),
                   child: Column(
                     children: [
@@ -576,6 +578,7 @@ class _ScheduleCalendarScreenState extends State<ScheduleCalendarScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: AppShadows.card,
         ),
         child: Row(
           children: [
@@ -651,6 +654,7 @@ class _ScheduleCalendarScreenState extends State<ScheduleCalendarScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppShadows.card,
       ),
       child: Row(
         children: [

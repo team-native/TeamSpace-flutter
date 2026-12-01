@@ -6,6 +6,7 @@ import 'package:teamspace/data/models/community_models.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
+import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 문의 상세
 /// - 서버에 상세 GET이 따로 없어서 '내 문의 · 받은 문의' 목록에서 같은 id를 찾아 보여줘요 (query 로 ?id= 를 받아요)
@@ -297,13 +298,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.02),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,13 +332,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.02),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,6 +390,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
                 decoration: BoxDecoration(
                   color: dangerBg,
                   borderRadius: BorderRadius.circular(24),
+                  boxShadow: AppShadows.card,
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,6 +422,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(24),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,6 +463,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(24),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Row(
                   children: const [
@@ -495,13 +487,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.02),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,6 +540,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
                         color: const Color(0xFFF8FAFC),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Row(
                         children: [
@@ -602,6 +589,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
                 decoration: BoxDecoration(
                   color: successBg,
                   borderRadius: BorderRadius.circular(20),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Row(
                   children: [
@@ -634,13 +622,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.02),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -704,6 +686,7 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(20),
+                boxShadow: AppShadows.card,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -732,9 +715,13 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
             // 💡 --- [하단 버튼 영역] (작성자 본인에게만 보여요) ---
             if (inquiry.mine) ...[
               if (isRejected)
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: () => context.push(AppRoutes.inquiryCreate),
                     style: ElevatedButton.styleFrom(
@@ -755,9 +742,13 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
                   ),
                 )
               else if (isAnswered && !isResolved) ...[
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: _isResolving ? null : _resolve,
                     style: ElevatedButton.styleFrom(
@@ -806,9 +797,13 @@ class _InquiryDetailScreenState extends State<InquiryDetailScreen> {
                   ),
                 ),
               ] else if (isResolved) ...[
-                SizedBox(
+                Container(
                   width: double.infinity,
                   height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: ElevatedButton(
                     onPressed: () => context.push(AppRoutes.inquiryCreate),
                     style: ElevatedButton.styleFrom(

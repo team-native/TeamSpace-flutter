@@ -235,10 +235,10 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF374151);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
 
     final hasUnread = _items.any(_isUnread);
 
@@ -260,18 +260,19 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                         context.go(AppRoutes.home);
                       }
                     },
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(18),
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFE5E8EB)),
                       ),
                       child: const Icon(
                         Icons.chevron_left_rounded,
                         color: textDark,
-                        size: 22,
+                        size: 18,
                       ),
                     ),
                   ),
@@ -280,10 +281,10 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                       child: Text(
                         '알림',
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: textDark,
-                          letterSpacing: -0.4,
+                          letterSpacing: -0.16,
                         ),
                       ),
                     ),
@@ -291,12 +292,20 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                   if (hasUnread)
                     GestureDetector(
                       onTap: _markAllAsRead,
-                      child: const Text(
-                        '모두 읽음',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: primaryBlue,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F6FE),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: const Text(
+                          '모두 읽음',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: primaryBlue,
+                          ),
                         ),
                       ),
                     )
@@ -339,6 +348,9 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                         decoration: BoxDecoration(
                           color: isSelected ? primaryBlue : Colors.white,
                           borderRadius: BorderRadius.circular(20),
+                          border: isSelected
+                              ? null
+                              : Border.all(color: const Color(0xFFE5E8EB)),
                         ),
                         child: Row(
                           children: [
@@ -384,7 +396,7 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
   }
 
   Widget _buildBody(bool hasUnread) {
-    const textGrey = Color(0xFF8E8E93);
+    const textGrey = Color(0xFF8B95A1);
 
     if (_isLoading && _items.isEmpty) {
       return ListView(
@@ -501,11 +513,11 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
 
   /// 안 읽은 알림이 하나도 없을 때 목록 위에 보여주는 안내
   Widget _buildAllReadHeader() {
-    const primaryBlue = Color(0xFF2F80ED);
-    const lightBlueBg = Color(0xFFEBF3FF);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF8E8E93);
-    const textSub = Color(0xFF4B5563);
+    const primaryBlue = Color(0xFF3182F6);
+    const lightBlueBg = Color(0xFFF1F6FE);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF8B95A1);
+    const textSub = Color(0xFF4E5968);
 
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 16),
@@ -579,10 +591,10 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
   }
 
   Widget _buildNotificationCard(NotificationItem item) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const textGrey = Color(0xFF8E8E93);
-    const textDark = Color(0xFF111827);
-    const textSub = Color(0xFF4B5563);
+    const primaryBlue = Color(0xFF3182F6);
+    const textGrey = Color(0xFF8B95A1);
+    const textDark = Color(0xFF191F28);
+    const textSub = Color(0xFF4E5968);
 
     final isUnread = _isUnread(item);
     final style = _styleOf(item);
@@ -594,7 +606,19 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0D000D1A),
+              blurRadius: 16,
+              offset: Offset(0, 8),
+            ),
+            BoxShadow(
+              color: Color(0x05000D1A),
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,7 +719,7 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: const Text(
@@ -711,14 +735,14 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                   ElevatedButton(
                     onPressed: () => _markAsRead(item),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF3F4F6),
+                      backgroundColor: const Color(0xFFF2F4F6),
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 9),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: const Text(
@@ -744,7 +768,7 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
   /// 알림 type → 아이콘, 색, 분류 이름
   ({IconData icon, Color bg, Color fg, String label}) _styleOf(
       NotificationItem item) {
-    const greyBg = Color(0xFFF3F4F6);
+    const greyBg = Color(0xFFF2F4F6);
     const grey = Color(0xFF6B7280);
 
     String withKind(String detail) =>
@@ -754,8 +778,8 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
       case 'APPROVAL':
         return (
         icon: Icons.assignment_outlined,
-        bg: const Color(0xFFEBF3FF),
-        fg: const Color(0xFF2F80ED),
+        bg: const Color(0xFFF1F6FE),
+        fg: const Color(0xFF3182F6),
         label: withKind('결재'),
         );
       case 'FINANCE':
@@ -790,8 +814,8 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
       case 'PROJECT_APPLICATION':
         return (
         icon: Icons.work_outline_rounded,
-        bg: const Color(0xFFEBF3FF),
-        fg: const Color(0xFF2F80ED),
+        bg: const Color(0xFFF1F6FE),
+        fg: const Color(0xFF3182F6),
         label: withKind('프로젝트'),
         );
       case 'ACCOUNT':

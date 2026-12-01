@@ -149,7 +149,7 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                                 child: isSelected
                                     ? const Icon(
                                   Icons.check_rounded,
-                                  color: Color(0xFF2F80ED),
+                                  color: Color(0xFF3182F6),
                                   size: 18,
                                 )
                                     : null,
@@ -161,8 +161,8 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                                   fontSize: 15,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                   color: isSelected
-                                      ? const Color(0xFF2F80ED)
-                                      : const Color(0xFF333333),
+                                      ? const Color(0xFF3182F6)
+                                      : const Color(0xFF191F28),
                                 ),
                               ),
                             ],
@@ -173,7 +173,7 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                         const Divider(
                           height: 1,
                           thickness: 1,
-                          color: Color(0xFFF5F6F8),
+                          color: Color(0xFFF6F7F9),
                         ),
                     ],
                   );
@@ -188,11 +188,13 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF2F80ED);
-    const fieldBgColor = Color(0xFFF5F6F8);
-    const textGreyColor = Color(0xFF8E8E93);
-    const noticeBgColor = Color(0xFFF0F5FF);
-    const validGreen = Color(0xFF10B981);
+    const primaryBlue = Color(0xFF3182F6);
+    const inkColor = Color(0xFF191F28);
+    const ink2Color = Color(0xFF4E5968);
+    const fieldBgColor = Color(0xFFF6F7F9);
+    const textGreyColor = Color(0xFF8B95A1);
+    const noticeBgColor = Color(0xFFF1F6FE);
+    const validGreen = Color(0xFF2E9A69);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -213,18 +215,18 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                     context.go(AppRoutes.login);
                   }
                 },
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(18),
                 child: Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF5F6F8),
+                    color: fieldBgColor,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.chevron_left_rounded,
-                    color: Colors.black,
-                    size: 24,
+                    color: inkColor,
+                    size: 18,
                   ),
                 ),
               ),
@@ -246,34 +248,34 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                   const Text(
                     'ACCOUNT REQUEST',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: primaryBlue,
-                      letterSpacing: 0.5,
+                      letterSpacing: 0.22,
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
               // 3. 타이틀 & 서브타이틀
               const Text(
                 '인하우스 계정을\n요청할게요.',
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                  height: 1.25,
-                  letterSpacing: -0.5,
+                  color: inkColor,
+                  height: 1.4167,
+                  letterSpacing: -0.48,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               const Text(
                 '운영진이 확인한 뒤 접근 권한을 열어드려요.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: textGreyColor,
+                  color: ink2Color,
                 ),
               ),
 
@@ -283,9 +285,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
               const Text(
                 '이름',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: inkColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -293,12 +295,12 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                 controller: _nameController,
                 decoration: InputDecoration(
                   hintText: '이름을 입력해 주세요',
-                  hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 15),
+                  hintStyle: const TextStyle(color: textGreyColor, fontSize: 15),
                   filled: true,
                   fillColor: fieldBgColor,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -310,9 +312,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
               const Text(
                 '학교 / 업무 이메일',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: inkColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -321,12 +323,12 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   hintText: '이메일을 입력해 주세요',
-                  hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 15),
+                  hintStyle: const TextStyle(color: textGreyColor, fontSize: 15),
                   filled: true,
                   fillColor: fieldBgColor,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   suffixIcon: const Icon(
@@ -343,9 +345,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
               const Text(
                 '소속 부서',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: inkColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -356,7 +358,7 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
                     color: fieldBgColor,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -366,8 +368,8 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           color: _selectedDepartment == null
-                              ? const Color(0xFFA0A5B1)
-                              : Colors.black,
+                              ? textGreyColor
+                              : inkColor,
                         ),
                       ),
                       const Icon(
@@ -385,9 +387,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
               const Text(
                 '비밀번호',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: inkColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -396,12 +398,12 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
                   hintText: '••••••••••',
-                  hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 15),
+                  hintStyle: const TextStyle(color: textGreyColor, fontSize: 15),
                   filled: true,
                   fillColor: fieldBgColor,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   suffixIcon: IconButton(
@@ -454,9 +456,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                         const Text(
                           '전공 (선택)',
                           style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: inkColor,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -464,12 +466,12 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                           controller: _majorController,
                           decoration: InputDecoration(
                             hintText: '예: 스마트IoT과',
-                            hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 14),
+                            hintStyle: const TextStyle(color: textGreyColor, fontSize: 14),
                             filled: true,
                             fillColor: fieldBgColor,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -485,9 +487,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                         const Text(
                           '기수 (선택)',
                           style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: inkColor,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -495,12 +497,12 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                           controller: _generationController,
                           decoration: InputDecoration(
                             hintText: '예: 9기',
-                            hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 14),
+                            hintStyle: const TextStyle(color: textGreyColor, fontSize: 14),
                             filled: true,
                             fillColor: fieldBgColor,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -517,9 +519,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
               const Text(
                 '하고 싶은 말 (선택)',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: inkColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -528,15 +530,15 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                 maxLines: 4,
                 maxLength: 200,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(fontSize: 14, color: Colors.black),
+                style: const TextStyle(fontSize: 14, color: inkColor),
                 decoration: InputDecoration(
                   hintText: '참여하고 싶은 프로젝트나 운영진에게 전할 말을 적어 주세요.',
-                  hintStyle: const TextStyle(color: Color(0xFFA0A5B1), fontSize: 14, height: 1.4),
+                  hintStyle: const TextStyle(color: textGreyColor, fontSize: 14, height: 1.4),
                   filled: true,
                   fillColor: fieldBgColor,
                   contentPadding: const EdgeInsets.all(16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   counterText: '',
@@ -569,9 +571,9 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                     Icon(
                       Icons.shield_outlined,
                       color: primaryBlue,
-                      size: 20,
+                      size: 16,
                     ),
-                    SizedBox(width: 12),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         '요청 정보는 운영진(NativeOps)만 확인해요.\n승인되면 메일과 알림으로 알려드려요.',
@@ -579,7 +581,6 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                           fontSize: 13,
                           color: primaryBlue,
                           height: 1.4,
-                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -587,19 +588,29 @@ class _AccountRequestScreenState extends State<AccountRequestScreen> {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
               // 11. 계정 요청하기 버튼
-              SizedBox(
+              Container(
                 width: double.infinity,
-                height: 52,
+                height: 56,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: primaryBlue.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _handleSubmit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryBlue,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: _isLoading
