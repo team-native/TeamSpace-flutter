@@ -158,7 +158,7 @@ class Post {
   /// 작성자 표시 ('익명' 또는 이름)
   String get authorLabel => anonymous || author.isEmpty ? '익명' : author;
 
-  Post copyWith({int? likes, int? commentCount}) => Post(
+  Post copyWith({int? likes, int? commentCount, bool? pinned}) => Post(
     id: id,
     category: category,
     title: title,
@@ -169,7 +169,7 @@ class Post {
     commentCount: commentCount ?? this.commentCount,
     attachmentCount: attachmentCount,
     createdAt: createdAt,
-    pinned: pinned,
+    pinned: pinned ?? this.pinned,
     mine: mine,
     isDraft: isDraft,
     author: author,

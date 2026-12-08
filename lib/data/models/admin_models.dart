@@ -369,3 +369,109 @@ class BankImportPage {
     );
   }
 }
+
+/// GET /finance/bank-import-commits 한 건 — 확인된 거래를 재정에 반영한 이력
+class BankCommitItem {
+  final String id;
+  final DateTime? committedAt;
+  final String committedBy;
+  final int rowCount;
+  final int receiptCount;
+  final int expenseCount;
+
+  const BankCommitItem({
+    required this.id,
+    this.committedAt,
+    this.committedBy = '',
+    this.rowCount = 0,
+    this.receiptCount = 0,
+    this.expenseCount = 0,
+  });
+
+  factory BankCommitItem.fromJson(Map<String, dynamic> json) {
+    return BankCommitItem(
+      id: _str(json['id']),
+      committedAt: _date(json['committedAt']),
+      committedBy: _str(json['committedBy']),
+      rowCount: json['rowCount'] is num ? (json['rowCount'] as num).toInt() : 0,
+      receiptCount: json['receiptCount'] is num ? (json['receiptCount'] as num).toInt() : 0,
+      expenseCount: json['expenseCount'] is num ? (json['expenseCount'] as num).toInt() : 0,
+    );
+  }
+}
+
+class BankCommitPage {
+  final List<BankCommitItem> items;
+  final String? nextCursor;
+
+  const BankCommitPage({required this.items, this.nextCursor});
+
+  factory BankCommitPage.fromJson(Map<String, dynamic> json) {
+    return BankCommitPage(
+      items: _maps(json['items']).map(BankCommitItem.fromJson).toList(),
+      nextCursor: _cursor(json['nextCursor']),
+    );
+  }
+}
+
+/// GET /admin/users 한 건 — /people(조직도)과 달리 DB의 "모든" 계정을 그대로 보여줘요.
+/// 조직도에 아직 연결 안 된 계정(= PeopleRepository로는 안 보이는 계정)을 찾을 때 써요.
+class AdminAccountSummary {
+  final String id;
+  final String userId;
+  final String? memberId;
+  final String name;
+  final String email;
+  final String dept;
+  final List<String> roles;
+  final bool active;
+  final bool inOrganization;
+  final bool isAdmin;
+  final DateTime? createdAt;
+
+  const AdminAccountSummary({
+    required this.id,
+    required this.userId,
+    this.memberId,
+    this.name = '',
+    this.email = '',
+    this.dept = '',
+    this.roles = const [],
+    this.active = true,
+    this.inOrganization = false,
+    this.isAdmin = false,
+    this.createdAt,
+  });
+
+  factory AdminAccountSummary.fromJson(Map<String, dynamic> json) {
+    return AdminAccountSummary(
+      id: _str(json['id']),
+      userId: _str(json['userId']),
+      memberId: json['memberId']?.toString(),
+      name: _str(json['name']),
+      email: _str(json['email']),
+      dept: _str(json['dept']),
+      roles: (json['roles'] is List)
+          ? (json['roles'] as List).map((e) => e.toString()).toList()
+          : const [],
+      active: json['active'] != false,
+      inOrganization: json['inOrganization'] == true,
+      isAdmin: json['isAdmin'] == true,
+      createdAt: _date(json['createdAt']),
+    );
+  }
+}
+
+class AdminAccountPage {
+  final List<AdminAccountSummary> items;
+  final String? nextCursor;
+
+  const AdminAccountPage({required this.items, this.nextCursor});
+
+  factory AdminAccountPage.fromJson(Map<String, dynamic> json) {
+    return AdminAccountPage(
+      items: _maps(json['items']).map(AdminAccountSummary.fromJson).toList(),
+      nextCursor: _cursor(json['nextCursor']),
+    );
+  }
+}

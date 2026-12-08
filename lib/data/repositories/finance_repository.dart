@@ -40,6 +40,16 @@ class FinanceRepository {
     return FinanceSummary.fromJson(_asMap(data));
   }
 
+  /// GET /finance/public-summary — getSummary()와 완전히 같은 응답이에요(서버가 같은 로직을 공유해요).
+  /// 재정 권한이 없는 사람에게 보여줄 화면임을 코드에서 명확히 하려고 따로 둬요.
+  Future<FinanceSummary> getPublicSummary({String? month}) async {
+    final data = await ApiClient.instance.get(
+      '/finance/public-summary',
+      query: {if (month != null) 'month': month},
+    );
+    return FinanceSummary.fromJson(_asMap(data));
+  }
+
   /// GET /finance/receipts?from=&to=&cursor=&limit= (재정 권한 필요 / 없으면 403)
   Future<FinanceReceiptPage> getReceipts({
     String? from,

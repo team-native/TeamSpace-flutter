@@ -654,7 +654,7 @@ class _TeamBoardScreenState extends State<TeamBoardScreen> {
                     const Divider(height: 1, color: Color(0xFFF1F5F9)),
                     const SizedBox(height: 14),
                     InkWell(
-                      onTap: () => _toast('준비 중이에요.'),
+                      onTap: _showAllPopularPosts,
                       borderRadius: BorderRadius.circular(8),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(vertical: 2),
@@ -1019,6 +1019,87 @@ class _TeamBoardScreenState extends State<TeamBoardScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// GET /posts/popular — 기간 제한 없는 전체 인기글 목록을 바텀시트로 보여줘요.
+  void _showAllPopularPosts() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.4,
+          maxChildSize: 0.92,
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: FutureBuilder<PostPage>(
+                future: CommunityRepository.instance.getPopularPosts(limit: 30),
+                builder: (context, snapshot) {
+                  return Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE5E8EB),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+                        child: Row(
+                          children: [
+                            Text(
+                              '인기글',
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF111827)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Builder(builder: (context) {
+                          if (snapshot.connectionState != ConnectionState.done) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+                          if (snapshot.hasError) {
+                            final err = snapshot.error;
+                            final message = err is ApiException ? err.message : '불러오지 못했어요.';
+                            return Center(
+                              child: Text(message, style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 13)),
+                            );
+                          }
+                          final items = snapshot.data?.items ?? const <Post>[];
+                          if (items.isEmpty) {
+                            return const Center(
+                              child: Text('아직 인기글이 없어요.', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 13)),
+                            );
+                          }
+                          return ListView.separated(
+                            controller: scrollController,
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            itemCount: items.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                            itemBuilder: (context, i) => _buildPopularItem(rank: '${i + 1}', post: items[i]),
+                          );
+                        }),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            );
+          },
+        );
+      },
     );
   }
 

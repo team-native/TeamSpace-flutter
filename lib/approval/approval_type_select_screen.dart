@@ -10,7 +10,6 @@ import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/data/repositories/project_repository.dart';
 import '../app/router.dart';
-import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'approval_form_widgets.dart';
 
 // ===========================================================================
@@ -571,8 +570,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
         return ChoiceChip(
           label: Text(value),
           selected: isSelected,
-          selectedColor: const Color(0xFF2F80ED),
-          backgroundColor: const Color(0xFFF1F5F9),
+          selectedColor: const Color(0xFF3182F6),
+          backgroundColor: const Color(0xFFF2F4F6),
           labelStyle: TextStyle(
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
@@ -593,9 +592,9 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF6B7280);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF4E5968);
     const cardBorderColor = Color(0x1A000000);
 
     return Scaffold(
@@ -615,16 +614,19 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
               }
             },
             child: Container(
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 16,
               ),
             ),
           ),
@@ -646,10 +648,10 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             const Text(
               '어떤 결재를 올릴까요?',
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: textDark,
-                letterSpacing: -0.5,
+                letterSpacing: -0.24,
               ),
             ),
             const SizedBox(height: 6),
@@ -666,8 +668,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             _buildTypeCard(
               context: context,
               iconWidget: SizedBox(
-                width: 26,
-                height: 26,
+                width: 22,
+                height: 22,
                 child: CustomPaint(painter: _WalletIconPainter(color: primaryBlue)),
               ),
               title: '비용 승인 요청',
@@ -682,8 +684,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             _buildTypeCard(
               context: context,
               iconWidget: SizedBox(
-                width: 26,
-                height: 26,
+                width: 22,
+                height: 22,
                 child: CustomPaint(painter: _PeopleIconPainter(color: primaryBlue)),
               ),
               title: '프로젝트 인력 지원',
@@ -698,8 +700,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             _buildTypeCard(
               context: context,
               iconWidget: SizedBox(
-                width: 26,
-                height: 26,
+                width: 22,
+                height: 22,
                 child: CustomPaint(painter: _CalendarIconPainter(color: primaryBlue)),
               ),
               title: '프로젝트 관련 요청서',
@@ -714,8 +716,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             _buildTypeCard(
               context: context,
               iconWidget: SizedBox(
-                width: 26,
-                height: 26,
+                width: 22,
+                height: 22,
                 child: CustomPaint(painter: _TuneIconPainter(color: primaryBlue)),
               ),
               title: '운영 관련 요청서',
@@ -730,8 +732,8 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
             _buildTypeCard(
               context: context,
               iconWidget: SizedBox(
-                width: 26,
-                height: 26,
+                width: 22,
+                height: 22,
                 child: CustomPaint(painter: _DocumentIconPainter(color: primaryBlue)),
               ),
               title: '기타 내부 문서',
@@ -763,27 +765,29 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
       behavior: HitTestBehavior.opaque,
       child: Container(
         width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(18),
+        decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: cardBorderColor, width: 1),
-          boxShadow: AppShadows.card,
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+          boxShadow: [
+            BoxShadow(color: Color(0x0D000D1A), blurRadius: 16, offset: Offset(0, 12)),
+            BoxShadow(color: Color(0x08000D1A), blurRadius: 4, offset: Offset(0, 2)),
+          ],
         ),
         child: Row(
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 46,
+              height: 46,
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(18),
+                color: const Color(0xFFEBF3FE),
+                borderRadius: BorderRadius.circular(13),
               ),
               alignment: Alignment.center,
               child: iconWidget,
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -791,17 +795,17 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: textDark,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF9CA3AF),
+                      fontSize: 12,
+                      color: Color(0xFF8B95A1),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -810,7 +814,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                       Text(
                         '요청하기',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: primaryBlue,
                         ),
@@ -819,7 +823,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                       Icon(
                         Icons.arrow_forward_rounded,
                         color: primaryBlue,
-                        size: 18,
+                        size: 16,
                       ),
                     ],
                   ),
@@ -869,7 +873,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   width: 56,
                   height: 56,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF2F80ED),
+                    color: Color(0xFF3182F6),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -884,7 +888,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF111827),
+                    color: Color(0xFF191F28),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -893,7 +897,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF6B7280),
+                    color: Color(0xFF4E5968),
                     height: 1.4,
                   ),
                 ),
@@ -902,14 +906,14 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 20),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: const Color(0xFFF2F4F6),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
                     children: [
                       const CircleAvatar(
                         radius: 18,
-                        backgroundColor: Color(0xFFE2E8F0),
+                        backgroundColor: Color(0xFFE5E8EB),
                       ),
                       const SizedBox(width: 12),
                       Column(
@@ -920,7 +924,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
+                              color: Color(0xFF191F28),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -928,7 +932,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                             '결재 담당자',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: Color(0xFF4E5968),
                             ),
                           ),
                         ],
@@ -937,7 +941,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFF1F6FE),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -945,7 +949,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2F80ED),
+                            color: Color(0xFF3182F6),
                           ),
                         ),
                       ),
@@ -953,7 +957,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                const Divider(height: 1, color: Color(0xFFE5E8EB)),
                 SizedBox(
                   height: 52,
                   child: Row(
@@ -981,7 +985,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF6B7280),
+                                color: Color(0xFF4E5968),
                               ),
                             ),
                           ),
@@ -990,7 +994,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                       Container(
                         width: 1,
                         height: 52,
-                        color: const Color(0xFFF3F4F6),
+                        color: const Color(0xFFE5E8EB),
                       ),
                       // 확인 버튼
                       Expanded(
@@ -1010,7 +1014,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2F80ED),
+                                color: Color(0xFF3182F6),
                               ),
                             ),
                           ),
@@ -1262,7 +1266,7 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: const Color(0xFFF2F4F6),
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Row(
@@ -1272,21 +1276,21 @@ class _ApprovalTypeSelectScreenState extends State<ApprovalTypeSelectScreen> {
                                   onTap: () {
                                     if (count > 1) setState(() => count--);
                                   },
-                                  child: const Icon(Icons.remove, size: 18, color: Color(0xFF6B7280)),
+                                  child: const Icon(Icons.remove, size: 18, color: Color(0xFF4E5968)),
                                 ),
                                 Text(
                                   '$count명',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF111827),
+                                    color: Color(0xFF191F28),
                                   ),
                                 ),
                                 GestureDetector(
                                   onTap: () {
                                     if (count < 20) setState(() => count++);
                                   },
-                                  child: const Icon(Icons.add, size: 18, color: Color(0xFF6B7280)),
+                                  child: const Icon(Icons.add, size: 18, color: Color(0xFF4E5968)),
                                 ),
                               ],
                             ),

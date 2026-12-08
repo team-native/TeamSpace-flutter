@@ -13,6 +13,7 @@ import 'package:teamspace/shared/styles/app_shadows.dart';
 /// - GET /finance/bank-imports   → 불러온 거래 목록
 /// - PATCH /finance/bank-imports/{id}       → 확인 / 제외 / 계약 연결
 /// - POST /finance/bank-import-commits      → 확인된 거래 재정에 반영
+/// - GET  /finance/bank-import-commits      → 반영 이력 (언제 · 누가 · 몇 건)
 class BankImportListScreen extends StatefulWidget {
   const BankImportListScreen({super.key});
 
@@ -29,7 +30,8 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
   String? _errorMessage;
   BankAccountInfo? _account;
   List<BankImportItem> _items = [];
-  int _tab = 0; // 0: 확인 필요, 1: 반영 대기, 2: 제외
+  List<BankCommitItem> _commits = [];
+  int _tab = 0; // 0: 확인 필요, 1: 반영 대기, 2: 제외, 3: 반영 이력
 
   @override
   void initState() {
@@ -45,10 +47,12 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
     try {
       final account = await AdminRepository.instance.getBankAccount();
       final page = await AdminRepository.instance.getBankImports(limit: 100);
+      final commitPage = await AdminRepository.instance.getBankImportCommits(limit: 30);
       if (!mounted) return;
       setState(() {
         _account = account;
         _items = page.items;
+        _commits = commitPage.items;
         _isLoading = false;
       });
     } on ApiException catch (e) {
@@ -199,10 +203,12 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
     final needsReview = _items.where((e) => e.needsReview).toList();
     final readyToCommit = _items.where((e) => e.readyToCommit).toList();
     final excluded = _items.where((e) => e.isExcluded).toList();
+    final isHistoryTab = _tab == 3;
     final list = switch (_tab) {
       0 => needsReview,
       1 => readyToCommit,
-      _ => excluded,
+      2 => excluded,
+      _ => const <BankImportItem>[],
     };
 
     return RefreshIndicator(
@@ -220,10 +226,25 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
               _tabChip('반영 대기', 1),
               const SizedBox(width: 8),
               _tabChip('제외', 2),
+              const SizedBox(width: 8),
+              _tabChip('반영 이력', 3),
             ],
           ),
           const SizedBox(height: 12),
-          if (list.isEmpty)
+          if (isHistoryTab)
+            if (_commits.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 60),
+                child: Center(
+                  child: Text('반영 이력이 없어요.', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 13)),
+                ),
+              )
+            else
+              for (int i = 0; i < _commits.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _commitRow(_commits[i]),
+              ]
+          else if (list.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 60),
               child: Center(
@@ -235,6 +256,38 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
               if (i > 0) const SizedBox(height: 10),
               _transactionRow(list[i]),
             ],
+        ],
+      ),
+    );
+  }
+
+  Widget _commitRow(BankCommitItem commit) {
+    const textDark = Color(0xFF111827);
+    const textGrey = Color(0xFF6B7280);
+    final when = commit.committedAt != null
+        ? DateFormat('yyyy.MM.dd HH:mm').format(commit.committedAt!)
+        : '';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${commit.rowCount}건 반영 · 입금 ${commit.receiptCount} / 출금 ${commit.expenseCount}',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textDark),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  [if (when.isNotEmpty) when, if (commit.committedBy.isNotEmpty) commit.committedBy].join(' · '),
+                  style: const TextStyle(fontSize: 12, color: textGrey),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

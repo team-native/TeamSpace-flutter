@@ -4,7 +4,10 @@ import 'package:intl/intl.dart';
 import '../app/router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/community_models.dart';
+import 'package:teamspace/data/models/home_models.dart';
+import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/data/repositories/community_repository.dart';
+import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/default_profile_avatar.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 
@@ -27,6 +30,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   int _likeCount = 0;
   bool _isLoading = true;
   String? _errorMessage;
+  bool _isAdmin = false;
 
   final Map<String, bool> _commentLikedOverride = {};
   final Map<String, int> _commentLikesOverride = {};
@@ -54,13 +58,19 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       _errorMessage = null;
     });
     try {
-      final detail = await CommunityRepository.instance.getPost(id);
+      final results = await Future.wait([
+        CommunityRepository.instance.getPost(id),
+        HomeRepository.instance.getMe(),
+      ]);
       if (!mounted) return;
+      final detail = results[0] as PostDetail;
+      final me = results[1] as MyProfile;
       setState(() {
         _post = detail.post;
         _comments = detail.comments;
         _liked = detail.liked;
         _likeCount = detail.post.likes;
+        _isAdmin = me.roles.contains('Admin');
         _commentLikedOverride.clear();
         _commentLikesOverride.clear();
         _isLoading = false;
@@ -159,6 +169,22 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       _toast(e.isForbidden ? '본인 게시글만 삭제할 수 있어요.' : e.message);
+    }
+  }
+
+  Future<void> _togglePin() async {
+    final id = _id;
+    final post = _post;
+    if (id == null || post == null) return;
+    final nextPinned = !(post.pinned);
+    try {
+      await AdminRepository.instance.patchPostPin(id, nextPinned);
+      if (!mounted) return;
+      setState(() => _post = post.copyWith(pinned: nextPinned));
+      _toast(nextPinned ? '상단에 고정했어요.' : '고정을 해제했어요.');
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      _toast(e.isForbidden ? '관리자만 고정할 수 있어요.' : e.message);
     }
   }
 
@@ -343,6 +369,50 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                           ),
                         ),
                       ),
+                      if (_isAdmin) ...[
+                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                        InkWell(
+                          onTap: () {
+                            context.pop();
+                            _togglePin();
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF0FDF4),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                    Icons.push_pin_outlined,
+                                    color: Color(0xFF16A34A),
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Text(
+                                  (_post?.pinned ?? false) ? '고정 해제' : '상단 고정',
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: textDark,
+                                  ),
+                                ),
+                                const Spacer(),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: textLightGrey,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                       const Divider(height: 1, color: Color(0xFFF1F5F9)),
                       InkWell(
                         onTap: () {
@@ -670,6 +740,31 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             fontWeight: FontWeight.bold,
                             color: textSub,
                           ),
+                        ),
+                      ),
+                    ],
+                    if (post.pinned) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.push_pin_rounded, size: 11, color: Color(0xFF16A34A)),
+                            SizedBox(width: 4),
+                            Text(
+                              '고정',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF16A34A),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

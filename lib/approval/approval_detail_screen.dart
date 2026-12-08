@@ -8,7 +8,6 @@ import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/attachment_list_card.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
-import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 결재 상세
 /// - GET  /approvals/{id}            (extra 로 결재 id 문자열을 받아요)
@@ -115,18 +114,18 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text('결재 요청을 취소할까요?',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF111827))),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF191F28))),
         content: const Text('결재선에 있는 분들에게 취소 알림이 가요.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+            style: TextStyle(fontSize: 13, color: Color(0xFF4E5968))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('닫기', style: TextStyle(color: Color(0xFF6B7280))),
+            child: const Text('닫기', style: TextStyle(color: Color(0xFF4E5968))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('요청 취소',
-                style: TextStyle(color: Color(0xFFEB5757), fontWeight: FontWeight.bold)),
+                style: TextStyle(color: Color(0xFFD65A4E), fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -158,11 +157,11 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
   // ───────────────────────── 표시용 ─────────────────────────
 
   (Color, Color) _statusColors(String status) => switch (status) {
-    ApprovalStatus.reviewing => (const Color(0xFFEFF6FF), const Color(0xFF2F80ED)),
-    ApprovalStatus.waiting => (const Color(0xFFFFF7ED), const Color(0xFFF2994A)),
-    ApprovalStatus.approved => (const Color(0xFFE6F4EA), const Color(0xFF16A34A)),
-    ApprovalStatus.rejected => (const Color(0xFFFEE2E2), const Color(0xFFEB5757)),
-    _ => (const Color(0xFFF3F4F6), const Color(0xFF6B7280)),
+    ApprovalStatus.reviewing => (const Color(0xFFF1F6FE), const Color(0xFF3182F6)),
+    ApprovalStatus.waiting => (const Color(0xFFFDF5F0), const Color(0xFFE9A07A)),
+    ApprovalStatus.approved => (const Color(0xFFF2F2F1), const Color(0xFF2E9A69)),
+    ApprovalStatus.rejected => (const Color(0xFFF2F2F1), const Color(0xFFD65A4E)),
+    _ => (const Color(0xFFE5E8EB), const Color(0xFF4E5968)),
   };
 
   /// 단계 바: 작성 → 결재 대기 → 검토 중 → 승인(반려 · 취소)
@@ -217,14 +216,14 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
   }
 
   (String, Color, Color) _stepBadge(Approval a, ApprovalStep s) {
-    if (s.isNow) return ('검토 중', const Color(0xFF2F80ED), const Color(0xFFEFF6FF));
-    if (s.isWaiting) return ('대기', const Color(0xFF6B7280), const Color(0xFFF3F4F6));
+    if (s.isNow) return ('검토 중', const Color(0xFF3182F6), const Color(0xFFF1F6FE));
+    if (s.isWaiting) return ('대기', const Color(0xFF4E5968), const Color(0xFFE5E8EB));
     // 반려된 결재의 마지막 처리자
     final lastDone = a.reviewers.lastWhere((x) => x.isDone, orElse: () => s);
     if (a.status == ApprovalStatus.rejected && identical(lastDone, s)) {
-      return ('반려', const Color(0xFFEB5757), const Color(0xFFFEE2E2));
+      return ('반려', const Color(0xFFD65A4E), const Color(0xFFF2F2F1));
     }
-    return ('승인', const Color(0xFF16A34A), const Color(0xFFE6F4EA));
+    return ('승인', const Color(0xFF2E9A69), const Color(0xFFF2F2F1));
   }
 
   // ───────────────────────── 화면 ─────────────────────────
@@ -232,7 +231,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const textDark = Color(0xFF111827);
+    const textDark = Color(0xFF191F28);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -251,16 +250,19 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
               }
             },
             child: Container(
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 16,
               ),
             ),
           ),
@@ -276,17 +278,20 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
         actions: [
           Center(
             child: Container(
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
               margin: const EdgeInsets.only(right: 16),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.more_horiz_rounded,
                 color: textDark,
-                size: 20,
+                size: 16,
               ),
             ),
           ),
@@ -309,8 +314,8 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                   child: ElevatedButton(
                     onPressed: _isWorking ? null : _onCancelPressed,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF1F5F9),
-                      disabledBackgroundColor: const Color(0xFFF1F5F9),
+                      backgroundColor: const Color(0xFFF2F4F6),
+                      disabledBackgroundColor: const Color(0xFFF2F4F6),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -321,7 +326,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF4B5563),
+                        color: Color(0xFF4E5968),
                       ),
                     ),
                   ),
@@ -329,17 +334,13 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Container(
+                child: SizedBox(
                   height: 52,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: AppShadows.card,
-                  ),
                   child: ElevatedButton(
                     onPressed: _isWorking ? null : _onEditPressed,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2F80ED),
-                      disabledBackgroundColor: const Color(0xFF2F80ED),
+                      backgroundColor: const Color(0xFF3182F6),
+                      disabledBackgroundColor: const Color(0xFF3182F6),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -364,9 +365,9 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
   }
 
   Widget _buildBody() {
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF6B7280);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF4E5968);
     const cardBorderColor = Color(0x1A000000);
 
     if (_isLoading) {
@@ -407,10 +408,10 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                   decoration: BoxDecoration(
                     color: statusBg,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     a.status,
@@ -423,10 +424,10 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 ),
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(6),
+                    color: const Color(0xFFF2F4F6),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     a.kind.isEmpty ? '결재' : a.kind,
@@ -445,10 +446,10 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             Text(
               a.title.isEmpty ? '(제목 없음)' : a.title,
               style: const TextStyle(
-                fontSize: 20,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: textDark,
-                letterSpacing: -0.4,
+                letterSpacing: -0.55,
               ),
             ),
             if (a.amountNumber.isNotEmpty) ...[
@@ -460,17 +461,17 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                   Text(
                     a.amountNumber,
                     style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
                       color: textDark,
-                      letterSpacing: -0.5,
+                      letterSpacing: -0.9,
                     ),
                   ),
                   const SizedBox(width: 4),
                   const Text(
                     '원',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 17,
                       fontWeight: FontWeight.bold,
                       color: textDark,
                     ),
@@ -482,12 +483,13 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
 
             // 3. 단계 프로그레스 바 카드
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 20),
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: cardBorderColor, width: 1),
-                boxShadow: AppShadows.card,
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 1)),
+                ],
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,21 +513,22 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: cardBorderColor, width: 1),
-                boxShadow: AppShadows.card,
+                boxShadow: const [
+                  BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 1)),
+                ],
               ),
               child: Column(
                 children: [
                   for (final r in rows) ...[
                     _buildDetailRow(r.$1, r.$2),
-                    const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                    const Divider(height: 24, color: Color(0xFFE5E8EB)),
                   ],
                   _buildDetailMultiLineRow(
                     a.kind == ApprovalKind.internal ? '본문' : '요청 사유',
                     a.reason.isEmpty ? '-' : a.reason,
                   ),
                   if (a.rejectReason.isNotEmpty) ...[
-                    const Divider(height: 24, color: Color(0xFFF3F4F6)),
+                    const Divider(height: 24, color: Color(0xFFE5E8EB)),
                     _buildDetailMultiLineRow('반려 사유', a.rejectReason),
                   ],
                 ],
@@ -547,16 +550,17 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: cardBorderColor, width: 1),
-                boxShadow: AppShadows.card,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 1)),
+                ],
               ),
               child: reviewers.isEmpty
                   ? const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                 child: Text(
                   '제출하면 결재선이 정해져요.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
                 ),
               )
                   : Column(
@@ -576,7 +580,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                     if (i != reviewers.length - 1)
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20),
-                        child: Divider(height: 1, color: Color(0xFFF3F4F6)),
+                        child: Divider(height: 1, color: Color(0xFFE5E8EB)),
                       ),
                   ],
                 ],
@@ -601,12 +605,13 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cardBorderColor, width: 1),
-                  boxShadow: AppShadows.card,
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 1)),
+                  ],
                 ),
                 child: const Text(
                   '첨부한 파일이 없어요.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
                 ),
               ),
             ] else
@@ -635,12 +640,13 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cardBorderColor, width: 1),
-                  boxShadow: AppShadows.card,
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 1)),
+                  ],
                 ),
                 child: const Text(
                   '아직 남겨진 코멘트가 없어요.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
                 ),
               ),
             for (final c in a.comments) ...[
@@ -650,8 +656,9 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cardBorderColor, width: 1),
-                  boxShadow: AppShadows.card,
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 1)),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -660,7 +667,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                       children: [
                         const CircleAvatar(
                           radius: 10,
-                          backgroundColor: Color(0xFFE5E7EB),
+                          backgroundColor: Color(0xFFE5E8EB),
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -720,14 +727,14 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
     bool isUpcoming = false,
   }) {
     Widget circleWidget;
-    Color textColor = const Color(0xFF6B7280);
+    Color textColor = const Color(0xFF4E5968);
 
     if (isCompleted) {
       circleWidget = Container(
         width: 32,
         height: 32,
         decoration: const BoxDecoration(
-          color: Color(0xFF2F80ED),
+          color: Color(0xFF3182F6),
           shape: BoxShape.circle,
         ),
         child: const Icon(
@@ -737,18 +744,18 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
         ),
       );
     } else if (isActive) {
-      textColor = const Color(0xFF2F80ED);
+      textColor = const Color(0xFF3182F6);
       circleWidget = Container(
         width: 32,
         height: 32,
         decoration: const BoxDecoration(
-          color: Color(0xFFC7DFFC),
+          color: Color(0xFFBFDBFE),
           shape: BoxShape.circle,
         ),
         padding: const EdgeInsets.all(3),
         child: Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF2F80ED),
+            color: Color(0xFF3182F6),
             shape: BoxShape.circle,
           ),
           child: Center(
@@ -764,12 +771,12 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
         ),
       );
     } else {
-      textColor = const Color(0xFF6B7280);
+      textColor = const Color(0xFF4E5968);
       circleWidget = Container(
         width: 32,
         height: 32,
         decoration: const BoxDecoration(
-          color: Color(0xFFF1F5F9),
+          color: Color(0xFFF2F4F6),
           shape: BoxShape.circle,
         ),
         child: Center(
@@ -777,7 +784,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             width: 8,
             height: 8,
             decoration: const BoxDecoration(
-              color: Color(0xFF6B7280),
+              color: Color(0xFF4E5968),
               shape: BoxShape.circle,
             ),
           ),
@@ -810,7 +817,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
       child: Container(
         height: 2,
         margin: const EdgeInsets.only(top: 15),
-        color: isCompleted ? const Color(0xFF2F80ED) : const Color(0xFFE2E8F0),
+        color: isCompleted ? const Color(0xFF3182F6) : const Color(0xFFE5E8EB),
       ),
     );
   }
@@ -821,7 +828,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+          style: const TextStyle(fontSize: 13, color: Color(0xFF4E5968)),
         ),
         const SizedBox(width: 16),
         Flexible(
@@ -831,7 +838,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF111827),
+              color: Color(0xFF191F28),
             ),
           ),
         ),
@@ -845,7 +852,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+          style: const TextStyle(fontSize: 13, color: Color(0xFF4E5968)),
         ),
         const SizedBox(height: 8),
         SizedBox(
@@ -854,7 +861,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             value,
             style: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF111827),
+              color: Color(0xFF191F28),
               height: 1.4,
             ),
           ),
@@ -884,14 +891,14 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 width: 24,
                 height: 24,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE5E7EB),
+                  color: Color(0xFFE5E8EB),
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
                   child: Icon(
                     Icons.person_rounded,
                     size: 16,
-                    color: Color(0xFF9CA3AF),
+                    color: Color(0xFF8B95A1),
                   ),
                 ),
               ),
@@ -904,7 +911,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
+                      color: Color(0xFF191F28),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -912,7 +919,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                     statusText,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF9CA3AF),
+                      color: Color(0xFF8B95A1),
                     ),
                   ),
                 ],

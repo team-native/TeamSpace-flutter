@@ -91,6 +91,24 @@ class AdminRepository {
     return ApiClient.instance.delete('/admin/users/$userId');
   }
 
+  /// GET /admin/users — DB에 있는 "모든" 계정을 그대로 보여줘요.
+  /// /people(조직도 기반)과 달리, 조직도에 아직 연결 안 된 계정까지 찾을 수 있어요.
+  Future<AdminAccountPage> getAdminUsers({
+    String? q,
+    bool? active,
+    String? cursor,
+    int limit = 200,
+  }) async {
+    final params = <String>[
+      if (q != null && q.trim().isNotEmpty) 'q=${Uri.encodeQueryComponent(q.trim())}',
+      if (active != null) 'active=$active',
+      if (cursor != null && cursor.isNotEmpty) 'cursor=$cursor',
+      'limit=$limit',
+    ];
+    final data = await ApiClient.instance.get('/admin/users?${params.join('&')}');
+    return AdminAccountPage.fromJson(_asMap(data));
+  }
+
   // ───────────────────────── 재정 권한 ─────────────────────────
 
   Future<List<FinancePermissionItem>> getFinancePermissions() async {
@@ -132,6 +150,11 @@ class AdminRepository {
   Future<Map<String, dynamic>> getPostPreview(String postId) async {
     final data = await ApiClient.instance.get('/posts/$postId');
     return _asMap(data);
+  }
+
+  /// PATCH /admin/posts/{id} — 게시글 상단 고정 · 고정 해제 (Admin만 가능)
+  Future<void> patchPostPin(String postId, bool pinned) {
+    return ApiClient.instance.patch('/admin/posts/$postId', body: {'pinned': pinned});
   }
 
 
@@ -200,6 +223,16 @@ class AdminRepository {
   /// 확인 완료된 거래들을 실제 재정 기록에 반영해요.
   Future<void> commitBankImports(List<String> rowIds) {
     return ApiClient.instance.post('/finance/bank-import-commits', body: {'rowIds': rowIds});
+  }
+
+  /// GET /finance/bank-import-commits — 반영 실행 이력 (언제 · 누가 · 몇 건)
+  Future<BankCommitPage> getBankImportCommits({String? cursor, int limit = 30}) async {
+    final params = <String>[
+      if (cursor != null && cursor.isNotEmpty) 'cursor=$cursor',
+      'limit=$limit',
+    ];
+    final data = await ApiClient.instance.get('/finance/bank-import-commits?${params.join('&')}');
+    return BankCommitPage.fromJson(_asMap(data));
   }
 
   // ───────────────────────── 프로젝트 등록 ─────────────────────────

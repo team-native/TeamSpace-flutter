@@ -2,16 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../app/router.dart';
 import '../shared/widgets/custom_bottom_nav_bar.dart';
+import '../shared/widgets/state_views.dart';
+import '../core/network/api_exception.dart';
+import '../data/models/project_models.dart';
+import '../data/repositories/project_repository.dart';
 
-class FinanceNoPermissionScreen extends StatelessWidget {
+/// 재정 권한 없는 사람용 화면
+/// - GET /finance/public-summary (금액은 안 보여주고, 서버가 가진 전체 구조는 같아요)
+/// - GET /projects (금액 없이도 볼 수 있는 프로젝트 목록 · 상태)
+/// 💡 금액은 설계상 끝까지 마스킹해요. "이번 달 입금" 건수는 재정 권한 없이는 서버가 안 줘서
+///    진행 중/신규 수주 두 통계만 실데이터로 채우고, 입금 건수는 예시값으로 남겨 둬요.
+class FinanceNoPermissionScreen extends StatefulWidget {
   const FinanceNoPermissionScreen({super.key});
 
-  void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-      );
+  @override
+  State<FinanceNoPermissionScreen> createState() => _FinanceNoPermissionScreenState();
+}
+
+class _FinanceNoPermissionScreenState extends State<FinanceNoPermissionScreen> {
+  bool _isLoading = true;
+  String? _errorMessage;
+  List<Project> _projects = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      final page = await ProjectRepository.instance.getProjects(limit: 50, sort: 'recent');
+      if (!mounted) return;
+      setState(() {
+        _projects = page.items;
+        _isLoading = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e.message;
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -65,7 +102,34 @@ class FinanceNoPermissionScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: SingleChildScrollView(
+      body: SafeArea(child: _buildBody(context, primaryBlue, textDark, textGrey)),
+
+      // 5. 공통 BottomNavBar 적용
+      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 1),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    Color primaryBlue,
+    Color textDark,
+    Color textGrey,
+  ) {
+    if (_isLoading) {
+      return const Padding(padding: EdgeInsets.all(20), child: SkeletonList(count: 4));
+    }
+    if (_errorMessage != null) {
+      return ErrorStateView(title: '불러오지 못했어요', message: _errorMessage, onRetry: _load);
+    }
+
+    final inProgress = _projects.where((p) => p.status == ProjectStatusText.inProgress).length;
+    final now = DateTime.now();
+    final newThisMonth = _projects
+        .where((p) => p.start != null && p.start!.year == now.year && p.start!.month == now.month)
+        .length;
+    final rows = _projects.take(3).toList();
+
+    return SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -96,7 +160,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     '금액은 재정 권한이 있는\n팀원에게만 보여요',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -107,7 +171,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     '프로젝트 진행 현황과 건수는\n권한 없이도 확인할 수 있어요.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -127,21 +191,21 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                 Expanded(
                   child: _buildSummaryCard(
                     title: '진행 중인\n프로젝트',
-                    value: '3건',
+                    value: '$inProgress건',
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildSummaryCard(
                     title: '이번 달\n신규 수주',
-                    value: '2건',
+                    value: '$newThisMonth건',
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildSummaryCard(
                     title: '이번 달 입금',
-                    value: '3건',
+                    value: '-건',
                   ),
                 ),
               ],
@@ -162,7 +226,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     '프로젝트별 금액',
                     style: TextStyle(
                       fontSize: 15,
@@ -171,26 +235,24 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildProjectRow(
-                    title: '예약 서비스 앱 UI 제작',
-                    badgeText: '진행 중',
-                    isCompleted: false,
-                    maskedAmount: '***,***원',
-                  ),
-                  const Divider(height: 24, color: Color(0xFFE5E8EB)),
-                  _buildProjectRow(
-                    title: '학과 행사 웹페이지',
-                    badgeText: '진행 중',
-                    isCompleted: false,
-                    maskedAmount: '***,***원',
-                  ),
-                  const Divider(height: 24, color: Color(0xFFE5E8EB)),
-                  _buildProjectRow(
-                    title: '브랜드 소개 랜딩페이지',
-                    badgeText: '완료',
-                    isCompleted: true,
-                    maskedAmount: '***,***원',
-                  ),
+                  if (rows.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        '표시할 프로젝트가 없어요.',
+                        style: TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
+                      ),
+                    )
+                  else
+                    for (int i = 0; i < rows.length; i++) ...[
+                      if (i > 0) const Divider(height: 24, color: Color(0xFFE5E8EB)),
+                      _buildProjectRow(
+                        title: rows[i].name,
+                        badgeText: rows[i].status,
+                        isCompleted: rows[i].isCompleted,
+                        maskedAmount: '***,***원',
+                      ),
+                    ],
                 ],
               ),
             ),
@@ -209,7 +271,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   '재무 열람 권한 문의하기',
                   style: TextStyle(
                     fontSize: 14,
@@ -222,11 +284,7 @@ class FinanceNoPermissionScreen extends StatelessWidget {
             const SizedBox(height: 12),
           ],
         ),
-      ),
-
-      // 5. 공통 BottomNavBar 적용
-      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 1),
-    );
+      );
   }
 
   Widget _buildSummaryCard({

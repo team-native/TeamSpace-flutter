@@ -6,7 +6,6 @@ import 'package:teamspace/core/network/api_exception.dart';
 import 'package:teamspace/data/models/approval_models.dart';
 import 'package:teamspace/data/repositories/approval_repository.dart';
 import 'package:teamspace/data/repositories/home_repository.dart';
-import 'package:teamspace/shared/styles/app_shadows.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
 
@@ -144,11 +143,11 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
   }
 
   (Color, Color) _badgeColors(String status) => switch (status) {
-    ApprovalStatus.reviewing => (const Color(0xFFEFF6FF), const Color(0xFF2F80ED)),
-    ApprovalStatus.waiting => (const Color(0xFFFFF7ED), const Color(0xFFF2994A)),
-    ApprovalStatus.approved => (const Color(0xFFE6F4EA), const Color(0xFF16A34A)),
-    ApprovalStatus.rejected => (const Color(0xFFFEE2E2), const Color(0xFFEB5757)),
-    _ => (const Color(0xFFF3F4F6), const Color(0xFF6B7280)),
+    ApprovalStatus.reviewing => (const Color(0xFFF1F6FE), const Color(0xFF3182F6)),
+    ApprovalStatus.waiting => (const Color(0xFFFDF5F0), const Color(0xFFE9A07A)),
+    ApprovalStatus.approved => (const Color(0xFFF2F2F1), const Color(0xFF2E9A69)),
+    ApprovalStatus.rejected => (const Color(0xFFF2F2F1), const Color(0xFFD65A4E)),
+    _ => (const Color(0xFFE5E8EB), const Color(0xFF4E5968)),
   };
 
   String? _amountText(Approval a) => a.amountNumber.isEmpty ? null : '${a.amountNumber} 원';
@@ -158,9 +157,9 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF6B7280);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF4E5968);
     const cardBorderColor = Color(0x1A000000);
 
     final myTurnCount = _myTurn.length;
@@ -215,13 +214,9 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                   const SizedBox(height: 20),
 
                   // 💡 결재 올리기 파란색 CTA 버튼 -> 05-0 (AppRoutes.approvalTypeSelect) 이동
-                  Container(
+                  SizedBox(
                     width: double.infinity,
                     height: 52,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: AppShadows.card,
-                    ),
                     child: ElevatedButton(
                       onPressed: () async {
                         await context.push(AppRoutes.approvalTypeSelect);
@@ -308,7 +303,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                   height: 48,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: const Color(0xFFF2F4F6),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
@@ -377,18 +372,19 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: cardBorderColor, width: 1),
-            boxShadow: AppShadows.card,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+            ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStatusCounter('${count(ApprovalStatus.draft)}', '작성 중', const Color(0xFF6B7280)),
-              _buildStatusCounter('${count(ApprovalStatus.waiting)}', '결재 대기', const Color(0xFFF2994A)),
+              _buildStatusCounter('${count(ApprovalStatus.draft)}', '작성 중', const Color(0xFF4E5968)),
+              _buildStatusCounter('${count(ApprovalStatus.waiting)}', '결재 대기', const Color(0xFFE9A07A)),
               _buildStatusCounter('${count(ApprovalStatus.reviewing)}', '검토 중', primaryBlue),
-              _buildStatusCounter('${count(ApprovalStatus.approved)}', '승인', const Color(0xFF16A34A)),
-              _buildStatusCounter('${count(ApprovalStatus.rejected)}', '반려', const Color(0xFFEB5757)),
+              _buildStatusCounter('${count(ApprovalStatus.approved)}', '승인', const Color(0xFF2E9A69)),
+              _buildStatusCounter('${count(ApprovalStatus.rejected)}', '반려', const Color(0xFFD65A4E)),
             ],
           ),
         ),
@@ -430,15 +426,16 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: cardBorderColor, width: 1),
-              boxShadow: AppShadows.card,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+              ],
             ),
             child: Column(
               children: [
                 for (var i = 0; i < visible.length; i++) ...[
                   _buildItemFor(visible[i], AppRoutes.approvalDetail),
-                  if (i != visible.length - 1) const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                  if (i != visible.length - 1) const Divider(height: 1, color: Color(0xFFE5E8EB)),
                 ],
               ],
             ),
@@ -527,15 +524,16 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: cardBorderColor, width: 1),
-              boxShadow: AppShadows.card,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+              ],
             ),
             child: Column(
               children: [
                 for (var i = 0; i < visibleHandled.length; i++) ...[
                   _buildItemFor(visibleHandled[i], AppRoutes.approvalDetail),
-                  if (i != visibleHandled.length - 1) const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                  if (i != visibleHandled.length - 1) const Divider(height: 1, color: Color(0xFFE5E8EB)),
                 ],
               ],
             ),
@@ -564,11 +562,12 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: cardBorderColor, width: 1),
-      boxShadow: AppShadows.card,
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [
+        BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+      ],
     ),
-    child: Text(text, style: const TextStyle(fontSize: 14, color: Color(0xFF9CA3AF))),
+    child: Text(text, style: const TextStyle(fontSize: 14, color: Color(0xFF8B95A1))),
   );
 
   // ---------------------------------------------------------------------------
@@ -607,7 +606,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? const Color(0xFF111827) : const Color(0xFF6B7280),
+            color: isSelected ? const Color(0xFF191F28) : const Color(0xFF4E5968),
           ),
         ),
       ),
@@ -630,7 +629,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
           label,
           style: const TextStyle(
             fontSize: 11,
-            color: Color(0xFF6B7280),
+            color: Color(0xFF4E5968),
           ),
         ),
       ],
@@ -659,9 +658,10 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: cardBorderColor, width: 1),
-          boxShadow: AppShadows.card,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(color: Color(0x0A000D1A), blurRadius: 10, offset: Offset(0, 6)),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -676,7 +676,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                         width: 20,
                         height: 20,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFE5E7EB),
+                          color: Color(0xFFE5E8EB),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -707,7 +707,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFF1F6FE),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -814,7 +814,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                         categoryAndDate,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF9CA3AF),
+                          color: Color(0xFF8B95A1),
                         ),
                       ),
                     ],
@@ -825,7 +825,7 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
+                      color: Color(0xFF191F28),
                     ),
                   ),
                 ],
@@ -837,14 +837,14 @@ class _ApprovalListScreenState extends State<ApprovalListScreen> {
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF111827),
+                  color: Color(0xFF191F28),
                 ),
               ),
               const SizedBox(width: 8),
             ],
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF9CA3AF),
+              color: Color(0xFF8B95A1),
               size: 20,
             ),
           ],

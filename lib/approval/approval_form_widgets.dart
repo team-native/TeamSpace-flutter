@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:teamspace/core/network/api_client.dart';
 import 'package:teamspace/data/models/approval_models.dart';
-import 'package:teamspace/shared/styles/app_shadows.dart';
 
 // =============================================================================
 // 결재 올리기 시트에서 같이 쓰는 위젯 · 팝업 · 결재선 미리보기
@@ -174,12 +173,12 @@ Widget buildApprovalFormField({required String label, required Widget child}) {
       Text(
         label,
         style: const TextStyle(
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF374151),
+          color: Color(0xFF4E5968),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 6),
       child,
     ],
   );
@@ -193,12 +192,11 @@ Widget buildApprovalTextField(
       int? maxLength,
     }) {
   return Container(
-    height: 48,
+    height: 46,
     padding: const EdgeInsets.symmetric(horizontal: 14),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: AppShadows.card,
+    decoration: const BoxDecoration(
+      color: Color(0xFFF2F4F6),
+      borderRadius: BorderRadius.all(Radius.circular(14)),
     ),
     child: TextField(
       controller: controller,
@@ -209,10 +207,10 @@ Widget buildApprovalTextField(
       ],
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+        hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
         border: InputBorder.none,
       ),
-      style: const TextStyle(fontSize: 14, color: Color(0xFF111827)),
+      style: const TextStyle(fontSize: 14, color: Color(0xFF191F28)),
     ),
   );
 }
@@ -222,12 +220,11 @@ Widget buildApprovalDropdownSelector(String value, {VoidCallback? onTap}) {
     onTap: onTap,
     behavior: HitTestBehavior.opaque,
     child: Container(
-      height: 48,
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: AppShadows.card,
+      decoration: const BoxDecoration(
+        color: Color(0xFFF2F4F6),
+        borderRadius: BorderRadius.all(Radius.circular(14)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -239,11 +236,11 @@ Widget buildApprovalDropdownSelector(String value, {VoidCallback? onTap}) {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 14,
-                color: value.contains('선택') ? const Color(0xFF9CA3AF) : const Color(0xFF111827),
+                color: value.contains('선택') ? const Color(0xFF8B95A1) : const Color(0xFF191F28),
               ),
             ),
           ),
-          const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF6B7280), size: 20),
+          const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF4E5968), size: 20),
         ],
       ),
     ),
@@ -255,12 +252,11 @@ Widget buildApprovalDatePickerField(String dateText, {VoidCallback? onTap}) {
     onTap: onTap,
     behavior: HitTestBehavior.opaque,
     child: Container(
-      height: 48,
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: AppShadows.card,
+      decoration: const BoxDecoration(
+        color: Color(0xFFF2F4F6),
+        borderRadius: BorderRadius.all(Radius.circular(14)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -270,10 +266,10 @@ Widget buildApprovalDatePickerField(String dateText, {VoidCallback? onTap}) {
               dateText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF111827)),
+              style: const TextStyle(fontSize: 14, color: Color(0xFF191F28)),
             ),
           ),
-          const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 18),
+          const Icon(Icons.calendar_today_outlined, color: Color(0xFF4E5968), size: 18),
         ],
       ),
     ),
@@ -283,22 +279,21 @@ Widget buildApprovalDatePickerField(String dateText, {VoidCallback? onTap}) {
 Widget buildApprovalTextArea(TextEditingController controller, String hintText, {int maxLines = 3}) {
   return Container(
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: AppShadows.card,
+    decoration: const BoxDecoration(
+      color: Color(0xFFF2F4F6),
+      borderRadius: BorderRadius.all(Radius.circular(14)),
     ),
     child: TextField(
       controller: controller,
       maxLines: maxLines,
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+        hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
         border: InputBorder.none,
         isDense: true,
         contentPadding: EdgeInsets.zero,
       ),
-      style: const TextStyle(fontSize: 13, color: Color(0xFF111827), height: 1.4),
+      style: const TextStyle(fontSize: 13, color: Color(0xFF191F28), height: 1.4),
     ),
   );
 }
@@ -309,27 +304,26 @@ Widget buildApprovalAddFileButton({VoidCallback? onTap}) {
     behavior: HitTestBehavior.opaque,
     child: Container(
       width: double.infinity,
-      height: 48,
+      height: 46,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: const Color(0xFFE5E7EB),
+          color: const Color(0xFFE5E8EB),
           style: BorderStyle.solid,
         ),
-        boxShadow: AppShadows.card,
       ),
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.add, color: Color(0xFF2F80ED), size: 18),
+          Icon(Icons.add, color: Color(0xFF3182F6), size: 18),
           SizedBox(width: 4),
           Text(
             '파일 추가',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2F80ED),
+              color: Color(0xFF3182F6),
             ),
           ),
         ],
@@ -343,7 +337,7 @@ Widget buildApprovalFileChip(String text) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
+      color: const Color(0xFFF2F4F6),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
@@ -356,11 +350,11 @@ Widget buildApprovalFileChip(String text) {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF374151),
+              color: Color(0xFF4E5968),
             ),
           ),
         ),
-        const Icon(Icons.close_rounded, size: 16, color: Color(0xFF9CA3AF)),
+        const Icon(Icons.close_rounded, size: 16, color: Color(0xFF8B95A1)),
       ],
     ),
   );
@@ -372,13 +366,13 @@ Widget buildApprovalLineMessage(String message) {
     width: double.infinity,
     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
     decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
+      color: const Color(0xFFF2F4F6),
       borderRadius: BorderRadius.circular(16),
     ),
     child: Text(
       message,
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+      style: const TextStyle(fontSize: 12, color: Color(0xFF8B95A1)),
     ),
   );
 }
@@ -386,33 +380,32 @@ Widget buildApprovalLineMessage(String message) {
 Widget buildApprovalHorizontalLine(List<ApprovalLineMember> members) {
   return Container(
     width: double.infinity,
-    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: AppShadows.card,
+    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
+    decoration: const BoxDecoration(
+      color: Color(0xFFF2F4F6),
+      borderRadius: BorderRadius.all(Radius.circular(18)),
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: List.generate(members.length * 2 - 1, (index) {
         if (index.isOdd) {
-          return const Icon(Icons.chevron_right_rounded, color: Color(0xFF9CA3AF), size: 18);
+          return const Icon(Icons.chevron_right_rounded, color: Color(0xFF8B95A1), size: 18);
         }
         final member = members[index ~/ 2];
         return Column(
           children: [
             const CircleAvatar(
               radius: 14,
-              backgroundColor: Color(0xFFE2E8F0),
+              backgroundColor: Color(0xFFE5E8EB),
             ),
             const SizedBox(height: 6),
             Text(
               member.name,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF111827)),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF191F28)),
             ),
             Text(
               member.role,
-              style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF)),
+              style: const TextStyle(fontSize: 10, color: Color(0xFF8B95A1)),
             ),
           ],
         );
@@ -424,10 +417,9 @@ Widget buildApprovalHorizontalLine(List<ApprovalLineMember> members) {
 Widget buildApprovalVerticalLineItem(String name, String subtitle, String stepBadge) {
   return Container(
     padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: AppShadows.card,
+    decoration: const BoxDecoration(
+      color: Color(0xFFF2F4F6),
+      borderRadius: BorderRadius.all(Radius.circular(14)),
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -436,7 +428,7 @@ Widget buildApprovalVerticalLineItem(String name, String subtitle, String stepBa
           children: [
             const CircleAvatar(
               radius: 14,
-              backgroundColor: Color(0xFFE2E8F0),
+              backgroundColor: Color(0xFFE5E8EB),
             ),
             const SizedBox(width: 10),
             Column(
@@ -444,11 +436,11 @@ Widget buildApprovalVerticalLineItem(String name, String subtitle, String stepBa
               children: [
                 Text(
                   name,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF111827)),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF191F28)),
                 ),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF8B95A1)),
                 ),
               ],
             ),
@@ -457,12 +449,12 @@ Widget buildApprovalVerticalLineItem(String name, String subtitle, String stepBa
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: const Color(0xFFEFF6FF),
+            color: const Color(0xFFF1F6FE),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
             stepBadge,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2F80ED)),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF3182F6)),
           ),
         ),
       ],
@@ -476,14 +468,10 @@ Widget buildApprovalActionButton({
   bool isSecondary = false,
   bool isLoading = false,
 }) {
-  final bg = isSecondary ? const Color(0xFFF1F5F9) : const Color(0xFF2F80ED);
-  final fg = isSecondary ? const Color(0xFF4B5563) : Colors.white;
-  return Container(
-    height: 52,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: AppShadows.card,
-    ),
+  final bg = isSecondary ? const Color(0xFFF2F4F6) : const Color(0xFF3182F6);
+  final fg = isSecondary ? const Color(0xFF4E5968) : Colors.white;
+  return SizedBox(
+    height: 50,
     child: ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
@@ -557,7 +545,7 @@ Future<String?> showApprovalOptionPicker(
                           width: 24,
                           height: 24,
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF2F80ED) : const Color(0xFFF1F5F9),
+                            color: isSelected ? const Color(0xFF3182F6) : const Color(0xFFF2F4F6),
                             shape: BoxShape.circle,
                           ),
                           child: isSelected ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
@@ -571,13 +559,13 @@ Future<String?> showApprovalOptionPicker(
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? const Color(0xFF2F80ED) : const Color(0xFF111827),
+                              color: isSelected ? const Color(0xFF3182F6) : const Color(0xFF191F28),
                             ),
                           ),
                         ),
                         const Icon(
                           Icons.chevron_right_rounded,
-                          color: Color(0xFF9CA3AF),
+                          color: Color(0xFF8B95A1),
                           size: 20,
                         ),
                       ],
@@ -616,10 +604,10 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
               width: 32,
               height: 32,
               decoration: const BoxDecoration(
-                color: Color(0xFFF1F5F9),
+                color: Color(0xFFF2F4F6),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 18, color: const Color(0xFF4B5563)),
+              child: Icon(icon, size: 18, color: const Color(0xFF4E5968)),
             ),
           );
 
@@ -653,14 +641,14 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
+                              color: Color(0xFF191F28),
                             ),
                           ),
                           const SizedBox(width: 4),
                           const Icon(
                             Icons.chevron_right_rounded,
                             size: 18,
-                            color: Color(0xFF6B7280),
+                            color: Color(0xFF4E5968),
                           ),
                         ],
                       ),
@@ -677,13 +665,13 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Text('일', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFEB5757))),
-                      Text('월', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF6B7280))),
-                      Text('화', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF6B7280))),
-                      Text('수', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF6B7280))),
-                      Text('목', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF6B7280))),
-                      Text('금', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF6B7280))),
-                      Text('토', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2F80ED))),
+                      Text('일', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFD65A4E))),
+                      Text('월', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF4E5968))),
+                      Text('화', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF4E5968))),
+                      Text('수', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF4E5968))),
+                      Text('목', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF4E5968))),
+                      Text('금', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF4E5968))),
+                      Text('토', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF3182F6))),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -704,15 +692,15 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
                       final isSelected = date == selected;
                       final dayOfWeek = index % 7;
 
-                      Color textColor = const Color(0xFF111827);
-                      if (dayOfWeek == 0) textColor = const Color(0xFFEB5757);
-                      if (dayOfWeek == 6) textColor = const Color(0xFF2F80ED);
+                      Color textColor = const Color(0xFF191F28);
+                      if (dayOfWeek == 0) textColor = const Color(0xFFD65A4E);
+                      if (dayOfWeek == 6) textColor = const Color(0xFF3182F6);
 
                       Widget dayWidget;
                       if (isSelected) {
                         dayWidget = Container(
                           decoration: const BoxDecoration(
-                            color: Color(0xFF2F80ED),
+                            color: Color(0xFF3182F6),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -730,7 +718,7 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
                         dayWidget = Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFF2F80ED), width: 1.5),
+                            border: Border.all(color: const Color(0xFF3182F6), width: 1.5),
                           ),
                           child: Center(
                             child: Text(
@@ -763,7 +751,7 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                  const Divider(height: 1, color: Color(0xFFE5E8EB)),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -773,13 +761,13 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF6B7280),
+                          color: Color(0xFF4E5968),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFF1F6FE),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Text(
@@ -787,7 +775,7 @@ Future<DateTime?> showApprovalDatePicker(BuildContext context, DateTime initialD
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2F80ED),
+                            color: Color(0xFF3182F6),
                           ),
                         ),
                       ),
@@ -840,7 +828,7 @@ class ApprovalSheetWrapper extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(top: 12, bottom: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5E7EB),
+                  color: const Color(0xFFE5E8EB),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -855,18 +843,19 @@ class ApprovalSheetWrapper extends StatelessWidget {
                         Text(
                           title,
                           style: const TextStyle(
-                            fontSize: 18,
+                            fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
+                            color: Color(0xFF191F28),
+                            letterSpacing: -0.4,
                           ),
                         ),
                         if (subtitle != null) ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 3),
                           Text(
                             subtitle!,
                             style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF6B7280),
+                              fontSize: 13,
+                              color: Color(0xFF8B95A1),
                             ),
                           ),
                         ],
@@ -878,21 +867,19 @@ class ApprovalSheetWrapper extends StatelessWidget {
                         width: 32,
                         height: 32,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFF3F4F6),
+                          color: Color(0xFFF2F4F6),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.close_rounded,
-                          color: Color(0xFF4B5563),
-                          size: 18,
+                          color: Color(0xFF4E5968),
+                          size: 16,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              const Divider(height: 1, color: Color(0xFFF3F4F6)),
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(20),

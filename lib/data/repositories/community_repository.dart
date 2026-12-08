@@ -49,6 +49,17 @@ class CommunityRepository {
     return PostDetail.fromJson(_asMap(data));
   }
 
+  /// GET /posts/popular — 기간 제한 없는 전체 인기글 (추천수 기준)
+  /// 홈 화면 '이번 주 인기글'은 period=week로 따로 불러오니, 여기는 '인기글 더 보기'처럼
+  /// 기간 상관없이 쭉 보여줄 때 써요.
+  Future<PostPage> getPopularPosts({String? cursor, int limit = 20}) async {
+    final data = await ApiClient.instance.get(
+      '/posts/popular',
+      query: {'cursor': cursor, 'limit': limit},
+    );
+    return PostPage.fromJson(data);
+  }
+
   /// POST /posts
   /// [draft] 가 true면 임시 저장('draft'), 아니면 바로 게시해요('published')
   /// 이미지 첨부는 파일 선택 패키지가 없어서 아직 안 보내요 (화면에서 '준비 중')

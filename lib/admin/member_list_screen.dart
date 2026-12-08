@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:teamspace/app/router.dart';
 import 'package:teamspace/core/network/api_exception.dart';
+import 'package:teamspace/data/models/admin_models.dart';
 import 'package:teamspace/data/models/people_models.dart';
+import 'package:teamspace/data/repositories/admin_repository.dart';
 import 'package:teamspace/data/repositories/people_repository.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 멤버 관리 (Admin)
 /// - GET /people  (조직도 + 계정 합쳐진 목록, 전체를 가져와서 화면에서 검색·필터해요)
+/// - GET /admin/users (DB의 모든 계정 — 조직도에 아직 안 붙은 계정을 찾아 맨 아래 섹션에 보여줘요)
 /// - 꺼진 계정(active=false)도 그대로 보여줘요.
 /// 💡 한 사람을 두 가지로 구분해요.
 ///   - linked=true           → 조직도 멤버 + 계정 둘 다 있어요. 수정 가능.
@@ -25,6 +28,7 @@ class _MemberListScreenState extends State<MemberListScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   List<PersonSummary> _all = [];
+  List<AdminAccountSummary> _unlinkedAccounts = [];
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -47,9 +51,18 @@ class _MemberListScreenState extends State<MemberListScreen> {
     });
     try {
       final people = await PeopleRepository.instance.getAllPeople();
+      // GET /admin/users — 조직도(/people)에 아직 연결 안 된 계정까지 찾아서 아래에 따로 보여줘요.
+      List<AdminAccountSummary> unlinked = [];
+      try {
+        final accountPage = await AdminRepository.instance.getAdminUsers(limit: 200);
+        unlinked = accountPage.items.where((a) => !a.inOrganization).toList();
+      } on ApiException {
+        // 계정 목록은 보조 정보라, 못 불러와도 화면 전체를 에러로 만들지 않아요.
+      }
       if (!mounted) return;
       setState(() {
         _all = people;
+        _unlinkedAccounts = unlinked;
         _isLoading = false;
       });
     } on ApiException catch (e) {
@@ -215,6 +228,25 @@ class _MemberListScreenState extends State<MemberListScreen> {
                 ],
               ),
             ),
+          if (_unlinkedAccounts.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(
+              '조직도에 없는 계정 ${_unlinkedAccounts.length}명',
+              style: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: AppShadows.card),
+              child: Column(
+                children: [
+                  for (int i = 0; i < _unlinkedAccounts.length; i++) ...[
+                    if (i > 0) const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    _unlinkedAccountRow(_unlinkedAccounts[i]),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -268,6 +300,51 @@ class _MemberListScreenState extends State<MemberListScreen> {
             const Icon(Icons.chevron_right_rounded, color: Color(0xFFCBD5E1), size: 20),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _unlinkedAccountRow(AdminAccountSummary a) {
+    const textDark = Color(0xFF111827);
+    const textGrey = Color(0xFF6B7280);
+    final tag = [a.dept, if (a.roles.isNotEmpty) _roleLabel(a.roles.first)].where((s) => s.isNotEmpty).join(' · ');
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      a.name.isNotEmpty ? a.name : '이름 없음',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: textDark),
+                    ),
+                    if (!a.active) ...[
+                      const SizedBox(width: 6),
+                      _badge('꺼짐', const Color(0xFFFFF1F2), const Color(0xFFEB5757)),
+                    ],
+                    if (a.isAdmin) ...[
+                      const SizedBox(width: 6),
+                      _badge('Admin', const Color(0xFFEFF6FF), const Color(0xFF3182F6)),
+                    ],
+                  ],
+                ),
+                if (tag.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(tag, style: const TextStyle(fontSize: 12, color: textGrey)),
+                ],
+                if (a.email.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(a.email, style: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF))),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

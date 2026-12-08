@@ -9,7 +9,6 @@ import 'package:teamspace/data/repositories/home_repository.dart';
 import 'package:teamspace/shared/widgets/attachment_list_card.dart';
 import 'package:teamspace/shared/widgets/state_views.dart';
 import '../app/router.dart';
-import 'package:teamspace/shared/styles/app_shadows.dart';
 
 /// 결재 검토 (받은 결재)
 /// - GET  /approvals/{id}              (extra 로 결재 id 문자열을 받아요)
@@ -239,7 +238,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
   @override
   Widget build(BuildContext context) {
     const bgColor = Color(0xFFF6F7F9);
-    const textDark = Color(0xFF111827);
+    const textDark = Color(0xFF191F28);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -258,16 +257,19 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
               }
             },
             child: Container(
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE5E8EB)),
+                ),
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
                 color: textDark,
-                size: 24,
+                size: 16,
               ),
             ),
           ),
@@ -287,9 +289,9 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
 
   Widget _buildBody() {
     const bgColor = Color(0xFFF6F7F9);
-    const primaryBlue = Color(0xFF2F80ED);
-    const textDark = Color(0xFF111827);
-    const textGrey = Color(0xFF6B7280);
+    const primaryBlue = Color(0xFF3182F6);
+    const textDark = Color(0xFF191F28);
+    const textGrey = Color(0xFF4E5968);
 
     if (_isLoading) {
       return const Padding(
@@ -333,14 +335,16 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      boxShadow: AppShadows.card,
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 2)),
+                      ],
                     ),
                     child: Row(
                       children: [
                         const CircleAvatar(
                           radius: 20,
-                          backgroundColor: Color(0xFFE2E8F0),
-                          child: Icon(Icons.person_rounded, color: Color(0xFF94A3B8), size: 24),
+                          backgroundColor: Color(0xFFE5E8EB),
+                          child: Icon(Icons.person_rounded, color: Color(0xFF8B95A1), size: 24),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -369,15 +373,15 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF7ED),
-                            borderRadius: BorderRadius.circular(8),
+                            color: const Color(0xFFFDF5F0),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
                             badge,
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFF59E0B),
+                              color: Color(0xFFE9A07A),
                             ),
                           ),
                         ),
@@ -390,7 +394,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3E8FF),
+                      color: const Color(0xFFF5F3FD),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -398,7 +402,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF9333EA),
+                        color: Color(0xFF8B80E9),
                       ),
                     ),
                   ),
@@ -421,8 +425,10 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: AppShadows.card,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 2)),
+                      ],
                     ),
                     child: Column(
                       children: [
@@ -432,7 +438,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                         ],
                         if (rows.isNotEmpty) ...[
                           const SizedBox(height: 4),
-                          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                          const Divider(height: 1, color: Color(0xFFF2F4F6)),
                           const SizedBox(height: 16),
                         ],
                         Column(
@@ -489,9 +495,10 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                      boxShadow: AppShadows.card,
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x0A000D1A), blurRadius: 8, offset: Offset(0, 2)),
+                      ],
                     ),
                     child: Row(
                       children: [
@@ -502,7 +509,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                             onSubmitted: (_) => _sendComment(),
                             decoration: const InputDecoration(
                               hintText: '검토 의견을 남겨주세요 (선택)',
-                              hintStyle: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+                              hintStyle: TextStyle(fontSize: 13, color: Color(0xFF8B95A1)),
                               border: InputBorder.none,
                             ),
                             style: const TextStyle(fontSize: 14, color: textDark),
@@ -541,12 +548,8 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
           child: Row(
             children: [
               Expanded(
-                child: Container(
+                child: SizedBox(
                   height: 52,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: AppShadows.card,
-                  ),
                   child: ElevatedButton(
                     onPressed: _isWorking
                         ? null
@@ -554,8 +557,8 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                         ? _showRejectReasonDialog(context)
                         : _toast('지금은 내 결재 차례가 아니에요.'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF1F5F9),
-                      disabledBackgroundColor: const Color(0xFFF1F5F9),
+                      backgroundColor: const Color(0xFFF2F4F6),
+                      disabledBackgroundColor: const Color(0xFFF2F4F6),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -566,7 +569,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFEB5757),
+                        color: Color(0xFFD65A4E),
                       ),
                     ),
                   ),
@@ -576,9 +579,11 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
               Expanded(
                 child: Container(
                   height: 52,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: AppShadows.card,
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    boxShadow: [
+                      BoxShadow(color: Color(0x403182F6), blurRadius: 6, offset: Offset(0, 4)),
+                    ],
                   ),
                   child: ElevatedButton(
                     onPressed: _isWorking
@@ -626,7 +631,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
           label,
           style: const TextStyle(
             fontSize: 13,
-            color: Color(0xFF6B7280),
+            color: Color(0xFF4E5968),
           ),
         ),
         const SizedBox(width: 16),
@@ -637,7 +642,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
             style: TextStyle(
               fontSize: 14,
               fontWeight: isBoldValue ? FontWeight.bold : FontWeight.normal,
-              color: const Color(0xFF111827),
+              color: const Color(0xFF191F28),
             ),
           ),
         ),
@@ -706,7 +711,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827),
+                        color: Color(0xFF191F28),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -714,7 +719,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       '요청자에게 사유가 그대로 전달돼요.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF6B7280),
+                        color: Color(0xFF4E5968),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -724,7 +729,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                         height: 48,
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: const Color(0xFFF2F4F6),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: TextField(
@@ -734,16 +739,16 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                             hintText: showEmptyHint ? '반려 사유를 입력해 주세요' : '예) 예산 초과, 정보 부족',
                             hintStyle: TextStyle(
                               fontSize: 13,
-                              color: showEmptyHint ? const Color(0xFFEB5757) : const Color(0xFF9CA3AF),
+                              color: showEmptyHint ? const Color(0xFFD65A4E) : const Color(0xFF8B95A1),
                             ),
                             border: InputBorder.none,
                           ),
-                          style: const TextStyle(fontSize: 14, color: Color(0xFF111827)),
+                          style: const TextStyle(fontSize: 14, color: Color(0xFF191F28)),
                         ),
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    const Divider(height: 1, color: Color(0xFFE5E8EB)),
                     SizedBox(
                       height: 52,
                       child: Row(
@@ -769,7 +774,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF6B7280),
+                                    color: Color(0xFF4E5968),
                                   ),
                                 ),
                               ),
@@ -778,7 +783,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                           Container(
                             width: 1,
                             height: 52,
-                            color: const Color(0xFFF3F4F6),
+                            color: const Color(0xFFE5E8EB),
                           ),
                           Expanded(
                             child: InkWell(
@@ -808,7 +813,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2F80ED),
+                                    color: Color(0xFF3182F6),
                                   ),
                                 ),
                               ),
@@ -863,14 +868,14 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                 const SizedBox(height: 4),
                 const CircleAvatar(
                   radius: 28,
-                  backgroundColor: Color(0xFFF1F5F9),
-                  child: Icon(Icons.person, color: Color(0xFFCBD5E1), size: 36),
+                  backgroundColor: Color(0xFFF2F4F6),
+                  child: Icon(Icons.person, color: Color(0xFF8B95A1), size: 36),
                 ),
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFF1F6FE),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -878,7 +883,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2F80ED),
+                      color: Color(0xFF3182F6),
                     ),
                   ),
                 ),
@@ -888,7 +893,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF111827),
+                    color: Color(0xFF191F28),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -899,7 +904,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF6B7280),
+                    color: Color(0xFF4E5968),
                     height: 1.4,
                   ),
                 ),
@@ -913,7 +918,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       _approve(); // 승인 후 05-10 처리 완료 팝업
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2F80ED),
+                      backgroundColor: const Color(0xFF3182F6),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -936,7 +941,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   child: TextButton(
                     onPressed: () => Navigator.pop(dialogContext),
                     style: TextButton.styleFrom(
-                      backgroundColor: const Color(0xFFF1F5F9),
+                      backgroundColor: const Color(0xFFF2F4F6),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -947,7 +952,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF4B5563),
+                        color: Color(0xFF4E5968),
                       ),
                     ),
                   ),
@@ -993,7 +998,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   width: 56,
                   height: 56,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF2F80ED),
+                    color: Color(0xFF3182F6),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -1008,7 +1013,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF111827),
+                    color: Color(0xFF191F28),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1017,7 +1022,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   next == null ? '$author 님에게 결과를 알림으로 보냈어요.' : '${next.who} 님에게 결재가 넘어갔어요.',
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF6B7280),
+                    color: Color(0xFF4E5968),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -1025,14 +1030,14 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                   margin: const EdgeInsets.symmetric(horizontal: 20),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: const Color(0xFFF2F4F6),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
                     children: [
                       const CircleAvatar(
                         radius: 18,
-                        backgroundColor: Color(0xFFE2E8F0),
+                        backgroundColor: Color(0xFFE5E8EB),
                       ),
                       const SizedBox(width: 12),
                       Column(
@@ -1043,7 +1048,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
+                              color: Color(0xFF191F28),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1051,7 +1056,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                             '결재 요청자',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: Color(0xFF4E5968),
                             ),
                           ),
                         ],
@@ -1060,7 +1065,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFF1F6FE),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -1068,7 +1073,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2F80ED),
+                            color: Color(0xFF3182F6),
                           ),
                         ),
                       ),
@@ -1091,7 +1096,7 @@ class _ApprovalReviewDetailScreenState extends State<ApprovalReviewDetailScreen>
                     width: double.infinity,
                     height: 52,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2F80ED),
+                      color: Color(0xFF3182F6),
                       borderRadius: BorderRadius.only(
                         bottomLeft: Radius.circular(24),
                         bottomRight: Radius.circular(24),
