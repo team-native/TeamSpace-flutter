@@ -322,6 +322,7 @@ class BankImportItem {
   final int amount;
   final String direction; // 입금 · 출금
   final String? matchedProject;
+  final String? incomeType; // 수주 계약 · 기타 입금 (입금 거래일 때만)
   final String status; // 확인 필요 · 자동 매칭 · 확인 완료 · 제외 · 이미 반영됨
   final bool confirmed;
 
@@ -332,6 +333,7 @@ class BankImportItem {
     this.amount = 0,
     this.direction = '',
     this.matchedProject,
+    this.incomeType,
     required this.status,
     this.confirmed = false,
   });
@@ -341,6 +343,7 @@ class BankImportItem {
   bool get isExcluded => status == '제외';
   bool get needsReview => status == '확인 필요' || status == '자동 매칭';
   bool get readyToCommit => status == '확인 완료';
+  bool get isOtherIncome => incomeType == '기타 입금';
 
   factory BankImportItem.fromJson(Map<String, dynamic> json) {
     return BankImportItem(
@@ -350,6 +353,7 @@ class BankImportItem {
       amount: json['amount'] is num ? (json['amount'] as num).toInt() : 0,
       direction: _str(json['direction']),
       matchedProject: json['matchedProject']?.toString(),
+      incomeType: json['incomeType']?.toString(),
       status: _str(json['status']),
       confirmed: json['confirmed'] == true,
     );
@@ -377,6 +381,7 @@ class BankCommitItem {
   final String committedBy;
   final int rowCount;
   final int receiptCount;
+  final int incomeCount;
   final int expenseCount;
 
   const BankCommitItem({
@@ -385,6 +390,7 @@ class BankCommitItem {
     this.committedBy = '',
     this.rowCount = 0,
     this.receiptCount = 0,
+    this.incomeCount = 0,
     this.expenseCount = 0,
   });
 
@@ -395,6 +401,7 @@ class BankCommitItem {
       committedBy: _str(json['committedBy']),
       rowCount: json['rowCount'] is num ? (json['rowCount'] as num).toInt() : 0,
       receiptCount: json['receiptCount'] is num ? (json['receiptCount'] as num).toInt() : 0,
+      incomeCount: json['incomeCount'] is num ? (json['incomeCount'] as num).toInt() : 0,
       expenseCount: json['expenseCount'] is num ? (json['expenseCount'] as num).toInt() : 0,
     );
   }

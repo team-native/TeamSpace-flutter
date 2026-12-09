@@ -277,7 +277,7 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${commit.rowCount}건 반영 · 입금 ${commit.receiptCount} / 출금 ${commit.expenseCount}',
+                  '${commit.rowCount}건 반영 · 수주 ${commit.receiptCount} / 기타입금 ${commit.incomeCount} / 출금 ${commit.expenseCount}',
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textDark),
                 ),
                 const SizedBox(height: 4),
@@ -375,7 +375,7 @@ class _BankImportListScreenState extends State<BankImportListScreen> {
     final amountColor = isInbound ? const Color(0xFF2F80ED) : const Color(0xFFEB5757);
     final sub = item.matchedProject != null && item.matchedProject!.isNotEmpty
         ? '자동매칭: ${item.matchedProject}'
-        : (isInbound ? '연결 안 됨' : item.direction);
+        : (isInbound ? (item.isOtherIncome ? '기타 입금' : '연결 안 됨') : item.direction);
 
     return Container(
       padding: const EdgeInsets.all(16),
